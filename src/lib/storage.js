@@ -43,3 +43,11 @@ export function savePlan({ name, note, type = 'expense', estimate }) {
   write(KEYS.plans, [plan, ...plans])
   return plan
 }
+
+// ---------- Comparison ----------
+const COMPARE_KEY = 'lifebudget.comparison'
+export const loadComparison = () => {
+  const c = read(COMPARE_KEY, null)
+  return c && Array.isArray(c.places) ? c : { places: [], editingId: null }
+}
+export const saveComparison = (c) => write(COMPARE_KEY, c)

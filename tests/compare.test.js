@@ -1,0 +1,68 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { emptyPlace, applyCommunity, placeCost, validatePlace, rankPlaces, letterFor } from '../src/lib/compare.js'
+import { searchCommunity } from '../src/lib/communityData.js'
+
+function place(over = {}) { return { ...emptyPlace(), name: 'X', rentMin: '8000', rentMax: '9000', people: '2', ...over } }
+
+test('rent range is split by people sharing', () => {
+  const c = placeCost(place())
+  assert.deepEqual(c.parts.rent, { min: 4000, typ: 4250, max: 4500 })
+})
+
+test('utilities: rate x usage min/max, split by people', () => {
+  const c = placeCost(place({ elec: { rate: '8', usageMin: '220', usageMax: '280' }, water: { rate: '18', usageMin: '10', usageMax: '14' } }))
+  // room 1,940 – 2,492 → share 970 – 1,246
+  assert.deepEqual(c.parts.utilities, { min: 970, typ: 1108, max: 1246 })
+})
+
+test('food and transport: quick pick, custom range, my estimate', () => {
+  const quick = placeCost(place())
+  assert.deepEqual(quick.parts.food, { min: 3500, typ: 4000, max: 4500 })
+  assert.deepEqual(quick.parts.transport, { min: 800, typ: 1050, max: 1300 })
+  const custom = placeCost(place({ food: { mode: 'custom', min: '3000', max: '4500' } }))
+  assert.deepEqual(custom.parts.food, { min: 3000, typ: 3750, max: 4500 })
+  const est = placeCost(place({ food: { mode: 'estimate' }, transport: { mode: 'estimate' } }), { food: 3750, transport: 1300 })
+  assert.deepEqual(est.parts.food, { min: 3750, typ: 3750, max: 3750 })
+  assert.equal(est.parts.transport.typ, 1300)
+})
+
+test('total adds up parts for min, typ and max', () => {
+  const c = placeCost(place())
+  for (const k of ['min', 'typ', 'max']) assert.equal(c.total[k], c.parts.rent[k] + c.parts.utilities[k] + c.parts.food[k] + c.parts.transport[k])
+})
+
+test('validation', () => {
+  assert.ok(validatePlace(emptyPlace()).name)
+  assert.deepEqual(validatePlace(place()), {})
+  assert.ok(validatePlace(place({ rentMax: '7000' })).rentMax)
+  assert.ok(validatePlace(place({ food: { mode: 'estimate' } }))['food.mode'])
+  assert.deepEqual(validatePlace(place({ food: { mode: 'estimate' } }), { food: 3000 }), {})
+  assert.ok(validatePlace(place({ elec: { rate: '8', usageMin: '', usageMax: '' } }))['elec.usageMin'])
+  assert.ok(validatePlace(place({ transport: { mode: 'custom', min: '900', max: '500' } }))['transport.max'])
+})
+
+test('ranking by typical, best and worst case', () => {
+  const a = place({ name: 'A', rentMin: '8000', rentMax: '8000' })       // fixed
+  const b = place({ name: 'B', rentMin: '5000', rentMax: '12000' })      // wide range
+  const typ = rankPlaces([a, b], {}, 'typ').map((r) => r.place.name)
+  const best = rankPlaces([a, b], {}, 'min').map((r) => r.place.name)
+  const worst = rankPlaces([a, b], {}, 'max').map((r) => r.place.name)
+  assert.deepEqual(typ, ['A', 'B'])   // 8500 vs 8000+... typ B = 4250 rent vs A 4000
+  assert.deepEqual(best, ['B', 'A'])
+  assert.deepEqual(worst, ['A', 'B'])
+})
+
+test('community search and autofill', () => {
+  const hits = searchCommunity('baan suan')
+  assert.equal(hits[0].name, 'Baan Suan Dormitory')
+  assert.equal(searchCommunity('b').length, 0)
+  const filled = applyCommunity(emptyPlace(), hits[0])
+  assert.equal(filled.rentMin, '4500')
+  assert.equal(filled.autofilledFrom, 18)
+  assert.deepEqual(validatePlace(filled), {})
+})
+
+test('letters', () => {
+  assert.equal(letterFor(0), 'A'); assert.equal(letterFor(25), 'Z'); assert.equal(letterFor(26), '27')
+})
