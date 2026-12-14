@@ -5,6 +5,8 @@ import ComparisonSteps from './comparison/ComparisonSteps.jsx'
 import { emptyPlace, placeCost, validatePlace, letterFor } from '../lib/compare.js'
 import { loadComparison, saveComparison } from '../lib/storage.js'
 import { myEstimates } from '../lib/estimates.js'
+import { shareCommunityPlace } from '../lib/cloud.js'
+import { useAuth } from '../auth/AuthProvider.jsx'
 import { formatBaht } from '../lib/format.js'
 import { PlusIcon, EditIcon, TrashIcon, ArrowRightIcon, DatabaseIcon } from '../components/icons.jsx'
 
@@ -17,6 +19,7 @@ function startState(hasEstimate) {
 
 export default function Comparison() {
   const navigate = useNavigate()
+  const { user } = useAuth()
   const estimates = myEstimates()
   const hasEstimate = estimates.food !== null
   const [state, setState] = useState(() => startState(hasEstimate))
@@ -57,7 +60,11 @@ export default function Comparison() {
             if (p.id === editingId) {
               return (
                 <PlaceEditor key={p.id} place={p} index={i} estimates={estimates} onChange={update}
-                  onDone={() => edit(null)} onRemove={() => setConfirmRemove(p.id)} canRemove={places.length > 1 || p.name !== ''} />
+                  onDone={() => {
+                    // Share anonymously when logged in and the place was not just copied from community data unchanged.
+                    if (user && p.share && !p.autofilledSample) shareCommunityPlace(p).catch(() => {})
+                    edit(null)
+                  }} onRemove={() => setConfirmRemove(p.id)} canRemove={places.length > 1 || p.name !== ''} />
               )
             }
             const errors = validatePlace(p, estimates)

@@ -1,26 +1,51 @@
 import { Routes, Route } from 'react-router-dom'
 import Layout from './components/Layout.jsx'
+import ImportDialog from './components/ImportDialog.jsx'
+import DeletionPending from './components/DeletionPending.jsx'
+import { useAuth } from './auth/AuthProvider.jsx'
 import Home from './pages/Home.jsx'
 import Calculator from './pages/Calculator.jsx'
 import Results from './pages/Results.jsx'
 import Comparison from './pages/Comparison.jsx'
 import ComparisonResults from './pages/ComparisonResults.jsx'
+import Settings from './pages/Settings.jsx'
 import Placeholder from './pages/Placeholder.jsx'
+import Login from './pages/auth/Login.jsx'
+import Signup from './pages/auth/Signup.jsx'
+import ForgotPassword from './pages/auth/ForgotPassword.jsx'
+import ResetPassword from './pages/auth/ResetPassword.jsx'
 
-export default function App() {
+function AppPages() {
+  const { user, profile, dataVersion, loading, needsImport } = useAuth()
+  if (user && profile?.deletion_requested_at) return <Layout><DeletionPending /></Layout>
+  if (loading && !needsImport) return <Layout><div className="page"><p className="muted loading">Loading your data…</p></div></Layout>
   return (
     <Layout>
-      <Routes>
+      {/* key: pages re-read browser storage after login, import or logout */}
+      <Routes key={dataVersion}>
         <Route path="/" element={<Home />} />
         <Route path="/calculator" element={<Calculator />} />
         <Route path="/calculator/results" element={<Results />} />
         <Route path="/comparison" element={<Comparison />} />
         <Route path="/comparison/results" element={<ComparisonResults />} />
         <Route path="/simulation" element={<Placeholder title="Simulation" note="Coming soon." />} />
-        <Route path="/plans" element={<Placeholder title="Saved Plans" note="Coming soon. Plans you save are already stored in this browser." />} />
-        <Route path="/settings" element={<Placeholder title="Settings" note="Coming with accounts." />} />
+        <Route path="/plans" element={<Placeholder title="Saved Plans" note="Coming soon. Plans you save are already stored." />} />
+        <Route path="/settings" element={<Settings />} />
         <Route path="*" element={<Placeholder title="Page not found" />} />
       </Routes>
+      <ImportDialog />
     </Layout>
+  )
+}
+
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/login" element={<Login />} />
+      <Route path="/signup" element={<Signup />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
+      <Route path="/*" element={<AppPages />} />
+    </Routes>
   )
 }

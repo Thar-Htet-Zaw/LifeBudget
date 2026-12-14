@@ -1,5 +1,5 @@
-import { useId, useState } from 'react'
-import { searchCommunity } from '../../lib/communityData.js'
+import { useEffect, useId, useState } from 'react'
+import { searchPlaces } from '../../lib/community.js'
 import { HomeIcon, PlusIcon, SearchIcon } from '../../components/icons.jsx'
 import { formatBaht } from '../../lib/format.js'
 
@@ -8,8 +8,15 @@ export default function NameAutocomplete({ value, onChange, onPick, error }) {
   const id = useId()
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
-  const hits = searchCommunity(value)
+  const [hits, setHits] = useState([])
+  // Search after a short pause in typing (the database is asked at most every 250 ms).
+  useEffect(() => {
+    let alive = true
+    const t = setTimeout(() => searchPlaces(value).then((h) => alive && setHits(h)).catch(() => alive && setHits([])), 250)
+    return () => { alive = false; clearTimeout(t) }
+  }, [value])
   const show = open && hits.length > 0
+  const isSample = hits.length > 0 && hits.every((h) => h.sample)
 
   function pick(entry) { onPick(entry); setOpen(false) }
   function onKeyDown(e) {
@@ -34,7 +41,7 @@ export default function NameAutocomplete({ value, onChange, onPick, error }) {
       {error && <p className="field-error">{error}</p>}
       {show && (
         <div className="suggestions" id={id + '-list'} role="listbox">
-          <p className="suggest-head">Found in LifeBudget community data (sample)</p>
+          <p className="suggest-head">{isSample ? 'Example places (sample data)' : 'Found in LifeBudget community data'}</p>
           {hits.map((h, i) => (
             <button type="button" key={h.name} id={`${id}-opt-${i}`} role="option" aria-selected={i === active}
               className={'suggestion' + (i === active ? ' active' : '')} onMouseDown={(e) => e.preventDefault()} onClick={() => pick(h)}>

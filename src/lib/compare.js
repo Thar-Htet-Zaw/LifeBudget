@@ -33,6 +33,8 @@ export function emptyPlace(hasEstimate = false) {
   }
 }
 
+const str = (v) => (v === null || v === undefined ? '' : String(Math.round(Number(v) * 100) / 100))
+
 // Copy a community entry into a place (keeps the user's food/transport choices).
 export function applyCommunity(place, entry) {
   return {
@@ -42,9 +44,10 @@ export function applyCommunity(place, entry) {
     rentMin: String(entry.rentMin),
     rentMax: String(entry.rentMax),
     people: String(entry.people),
-    elec: { rate: String(entry.elecRate), usageMin: String(entry.elecUsageMin), usageMax: String(entry.elecUsageMax) },
-    water: { rate: String(entry.waterRate), usageMin: String(entry.waterUsageMin), usageMax: String(entry.waterUsageMax) },
+    elec: { rate: str(entry.elecRate), usageMin: str(entry.elecUsageMin), usageMax: str(entry.elecUsageMax) },
+    water: { rate: str(entry.waterRate), usageMin: str(entry.waterUsageMin), usageMax: str(entry.waterUsageMax) },
     autofilledFrom: entry.entries,
+    autofilledSample: Boolean(entry.sample),
   }
 }
 

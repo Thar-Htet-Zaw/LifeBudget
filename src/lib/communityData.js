@@ -11,7 +11,7 @@ export const SAMPLE_COMMUNITY = [
   { name: 'Green Park Apartment', location: '5 km from campus', entries: 12, rentMin: 11000, rentMax: 12000, people: 1, elecRate: 7, elecUsageMin: 250, elecUsageMax: 320, waterRate: 20, waterUsageMin: 10, waterUsageMax: 14 },
   { name: 'Sky Living Mansion', location: 'Lat Phrao 101', entries: 7, rentMin: 5000, rentMax: 5500, people: 1, elecRate: 8, elecUsageMin: 150, elecUsageMax: 210, waterRate: 25, waterUsageMin: 6, waterUsageMax: 9 },
   { name: 'Campus View Residence', location: 'Opposite main gate', entries: 15, rentMin: 6500, rentMax: 7500, people: 2, elecRate: 6, elecUsageMin: 220, elecUsageMax: 280, waterRate: 18, waterUsageMin: 10, waterUsageMax: 14 },
-]
+].map((p) => ({ ...p, sample: true }))
 
 // Case-insensitive search by name. Returns up to `limit` matches,
 // names that START with the query first.

@@ -12,7 +12,11 @@ npm test         # runs the calculation tests
 npm run build    # production build in dist/
 ```
 
-## What works now (v0.3)
+## Accounts setup
+
+See **[docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md)**. Without it, the app runs in local mode (no accounts).
+
+## What works now (v0.4)
 
 - **Expense Calculator** (`/calculator`), 4 steps:
   1. Accommodation & Utilities: single rent or min–max range, any number of people sharing,
@@ -31,6 +35,13 @@ npm run build    # production build in dist/
   - "Share this place anonymously" is on by default (opt-out). Stored now, used once the database exists.
   - **Results** (`/comparison/results`): rank by Typical / Best case / Worst case, show costs per month / year / 4 years,
     cheapest option, savings, ranking table, range chart, Save as Plan.
+- **Accounts (Supabase)**: sign up, log in, forgot / reset password, profile (name, student status, university),
+  log out, delete account with a 3-day grace period (log in within 3 days to restore).
+  - Guest mode: everything works without an account (saved in the browser).
+  - Logged in: estimate, comparison and saved plans sync to the cloud; works across devices.
+  - A guest who signs up is asked once whether to import this browser's data.
+  - Accommodations shared in Comparison feed the community autofill (anonymous).
+  - Local mode (`VITE_LOCAL_MODE=true` or no Supabase keys): accounts are hidden.
 - **Home** shows the latest estimate.
 - Everything is saved in the browser (local mode). Supabase accounts come next.
 
@@ -45,7 +56,12 @@ npm run build    # production build in dist/
 | `tests/compare.test.js` | Tests for compare.js |
 | `src/pages/Comparison.jsx`, `src/pages/comparison/*` | Add/edit accommodations, name autocomplete |
 | `src/pages/ComparisonResults.jsx` | Comparison results |
-| `src/lib/storage.js` | Browser storage. A Supabase version with the same functions comes later |
+| `src/lib/storage.js` | Browser storage (pages always read/write here) |
+| `src/lib/cloud.js` | Supabase: profile, sync to/from the cloud, community data, delete account |
+| `src/auth/AuthProvider.jsx` | Who is logged in; what happens on login, import and logout |
+| `src/pages/auth/*` | Log in, Sign up, Forgot / Reset password |
+| `src/pages/Settings.jsx` | Profile and Delete Account |
+| `supabase/schema.sql` | Database tables, security rules, community search, account purge job |
 | `src/pages/Calculator.jsx` | Wizard: steps, navigation, error handling |
 | `src/pages/calculator/*` | One file per step + the right-hand summary panel |
 | `src/pages/Results.jsx` | Results page |
