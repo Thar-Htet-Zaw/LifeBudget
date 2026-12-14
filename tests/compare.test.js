@@ -3,7 +3,10 @@ import assert from 'node:assert/strict'
 import { emptyPlace, applyCommunity, placeCost, validatePlace, rankPlaces, letterFor } from '../src/lib/compare.js'
 import { searchCommunity } from '../src/lib/communityData.js'
 
-function place(over = {}) { return { ...emptyPlace(), name: 'X', rentMin: '8000', rentMax: '9000', people: '2', ...over } }
+function place(over = {}) {
+  return { ...emptyPlace(), name: 'X', rentMin: '8000', rentMax: '9000', people: '2',
+    food: { mode: 'custom', min: '3500', max: '4500' }, transport: { mode: 'custom', min: '800', max: '1300' }, ...over }
+}
 
 test('rent range is split by people sharing', () => {
   const c = placeCost(place())
@@ -16,15 +19,18 @@ test('utilities: rate x usage min/max, split by people', () => {
   assert.deepEqual(c.parts.utilities, { min: 970, typ: 1108, max: 1246 })
 })
 
-test('food and transport: quick pick, custom range, my estimate', () => {
-  const quick = placeCost(place())
-  assert.deepEqual(quick.parts.food, { min: 3500, typ: 4000, max: 4500 })
-  assert.deepEqual(quick.parts.transport, { min: 800, typ: 1050, max: 1300 })
-  const custom = placeCost(place({ food: { mode: 'custom', min: '3000', max: '4500' } }))
+test('food and transport: custom range and my estimate', () => {
+  const custom = placeCost(place({ food: { mode: 'custom', min: '3000', max: '4500' }, transport: { mode: 'custom', min: '600', max: '1000' } }))
   assert.deepEqual(custom.parts.food, { min: 3000, typ: 3750, max: 4500 })
+  assert.deepEqual(custom.parts.transport, { min: 600, typ: 800, max: 1000 })
   const est = placeCost(place({ food: { mode: 'estimate' }, transport: { mode: 'estimate' } }), { food: 3750, transport: 1300 })
   assert.deepEqual(est.parts.food, { min: 3750, typ: 3750, max: 3750 })
   assert.equal(est.parts.transport.typ, 1300)
+})
+
+test('new places start with my estimate only when it exists', () => {
+  assert.equal(emptyPlace(true).food.mode, 'estimate')
+  assert.equal(emptyPlace(false).transport.mode, 'custom')
 })
 
 test('total adds up parts for min, typ and max', () => {
@@ -34,6 +40,7 @@ test('total adds up parts for min, typ and max', () => {
 
 test('validation', () => {
   assert.ok(validatePlace(emptyPlace()).name)
+  assert.ok(validatePlace(place({ food: { mode: 'custom', min: '', max: '' } }))['food.min'])
   assert.deepEqual(validatePlace(place()), {})
   assert.ok(validatePlace(place({ rentMax: '7000' })).rentMax)
   assert.ok(validatePlace(place({ food: { mode: 'estimate' } }))['food.mode'])
@@ -60,7 +67,7 @@ test('community search and autofill', () => {
   const filled = applyCommunity(emptyPlace(), hits[0])
   assert.equal(filled.rentMin, '4500')
   assert.equal(filled.autofilledFrom, 18)
-  assert.deepEqual(validatePlace(filled), {})
+  assert.ok(validatePlace(filled)['food.min'])  // autofill does not invent food/transport
 })
 
 test('letters', () => {

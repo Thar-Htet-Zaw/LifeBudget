@@ -8,18 +8,19 @@ import { myEstimates } from '../lib/estimates.js'
 import { formatBaht } from '../lib/format.js'
 import { PlusIcon, EditIcon, TrashIcon, ArrowRightIcon, DatabaseIcon } from '../components/icons.jsx'
 
-function startState() {
+function startState(hasEstimate) {
   const saved = loadComparison()
   if (saved.places.length) return saved
-  const first = emptyPlace()
+  const first = emptyPlace(hasEstimate)
   return { places: [first], editingId: first.id }
 }
 
 export default function Comparison() {
   const navigate = useNavigate()
-  const [state, setState] = useState(startState)
-  const [confirmRemove, setConfirmRemove] = useState(null)
   const estimates = myEstimates()
+  const hasEstimate = estimates.food !== null
+  const [state, setState] = useState(() => startState(hasEstimate))
+  const [confirmRemove, setConfirmRemove] = useState(null)
   useEffect(() => saveComparison(state), [state])
 
   const { places, editingId } = state
@@ -30,13 +31,13 @@ export default function Comparison() {
   const update = (place) => setState((s) => ({ ...s, places: s.places.map((p) => (p.id === place.id ? place : p)) }))
   const edit = (id) => setState((s) => ({ ...s, editingId: id }))
   function add() {
-    const p = emptyPlace()
+    const p = emptyPlace(hasEstimate)
     setState((s) => ({ places: [...s.places, p], editingId: p.id }))
   }
   function remove(id) {
     setState((s) => {
       const places = s.places.filter((p) => p.id !== id)
-      if (places.length === 0) { const p = emptyPlace(); return { places: [p], editingId: p.id } }
+      if (places.length === 0) { const p = emptyPlace(hasEstimate); return { places: [p], editingId: p.id } }
       return { places, editingId: s.editingId === id ? null : s.editingId }
     })
     setConfirmRemove(null)

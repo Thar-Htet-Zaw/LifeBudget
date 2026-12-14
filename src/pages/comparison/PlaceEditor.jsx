@@ -2,18 +2,17 @@ import { useState } from 'react'
 import { NumberField, TextField, Segmented, Row, Note } from '../../components/forms.jsx'
 import { CheckIcon, DropIcon, ZapIcon, UsersIcon, CalculatorIcon } from '../../components/icons.jsx'
 import NameAutocomplete from './NameAutocomplete.jsx'
-import { FOOD_PRESETS, TRANSPORT_PRESETS, applyCommunity, validatePlace, roomUtilities, placeCost, letterFor } from '../../lib/compare.js'
+import { applyCommunity, validatePlace, roomUtilities, placeCost, letterFor } from '../../lib/compare.js'
 import { num } from '../../lib/calc.js'
 import { formatBaht } from '../../lib/format.js'
 
 const MODES = [
   { value: 'estimate', label: 'Use my estimate' },
-  { value: 'quick', label: 'Quick pick' },
   { value: 'custom', label: 'Custom range' },
 ]
 
 // Food or transport: three ways to fill it in.
-function CostChoice({ title, note, data, presets, estimate, onChange, errors, prefix }) {
+function CostChoice({ title, note, data, estimate, onChange, errors, prefix }) {
   return (
     <div className="sub-section">
       <div className="section-head"><h4>{title}</h4><span className="muted small">{note}</span></div>
@@ -23,19 +22,6 @@ function CostChoice({ title, note, data, presets, estimate, onChange, errors, pr
           ? <div className="estimate-box"><span className="icon-circle tone-blue sm"><CalculatorIcon size={16} /></span>
               <span className="grow"><span className="muted small">From your Expense Calculator</span></span><strong>{formatBaht(estimate)}</strong></div>
           : <Note kind="error">{errors[prefix + '.mode'] || 'Finish the Expense Calculator first, or choose another option.'}</Note>
-      )}
-      {data.mode === 'quick' && (
-        <>
-          <div className="chips" role="radiogroup" aria-label={title}>
-            {presets.map((p) => (
-              <button type="button" key={p.key} role="radio" aria-checked={data.preset === p.key}
-                className={'chip' + (data.preset === p.key ? ' on' : '')} onClick={() => onChange({ ...data, preset: p.key })}>
-                <strong>{p.label}</strong><span>{formatBaht(p.min)} – {formatBaht(p.max).slice(1)}</span>
-              </button>
-            ))}
-          </div>
-          <p className="field-hint">Typical monthly ranges for students (sample values for now). Pick one, or switch to Custom range.</p>
-        </>
       )}
       {data.mode === 'custom' && (
         <Row>
@@ -100,9 +86,9 @@ export default function PlaceEditor({ place, index, estimates, onChange, onDone,
       </Row>
 
       <hr className="divider" />
-      <CostChoice title="Food per month" note="Not split · your own cost" data={place.food} presets={FOOD_PRESETS} estimate={estimates.food}
+      <CostChoice title="Food per month" note="Not split · your own cost" data={place.food} estimate={estimates.food}
         onChange={(food) => set({ food })} errors={errors} prefix="food" />
-      <CostChoice title="Transportation per month" note="Depends on distance" data={place.transport} presets={TRANSPORT_PRESETS} estimate={estimates.transport}
+      <CostChoice title="Transportation per month" note="Depends on distance" data={place.transport} estimate={estimates.transport}
         onChange={(transport) => set({ transport })} errors={errors} prefix="transport" />
 
       <hr className="divider" />

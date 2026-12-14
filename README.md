@@ -26,7 +26,7 @@ npm run build    # production build in dist/
 - **Comparison** (`/comparison`): add any number of accommodations (at least 2).
   - Typing a name suggests places from community data and autofills rent, sharing and utility rates
     (built-in **sample data** in `src/lib/communityData.js` until Supabase is added).
-  - Food and transport per place: *Use my estimate* (from the calculator), *Quick pick* presets, or *Custom range*.
+  - Food and transport per place: *Use my estimate* (from the calculator) or *Custom range*. No fixed presets: costs vary too much by area.
   - Rent and utility usage are min–max ranges; rent and bills are split by people sharing.
   - "Share this place anonymously" is on by default (opt-out). Stored now, used once the database exists.
   - **Results** (`/comparison/results`): rank by Typical / Best case / Worst case, show costs per month / year / 4 years,
@@ -53,3 +53,10 @@ npm run build    # production build in dist/
 | `src/styles.css` | All styles; colours are at the top |
 
 Amounts are rounded to whole baht so the numbers shown always add up.
+
+## Planned
+
+- **Location-based suggestions (after Supabase, once there is real user data).** In Comparison, add a third option
+  for food and transport: "Students here spend…", showing the range (25th–75th percentile) that other users living
+  at or near the same accommodation reported. Show it only when a place has enough entries; otherwise keep
+  *Use my estimate* and *Custom range*. Also replace the sample autofill data in `src/lib/communityData.js` with real entries.

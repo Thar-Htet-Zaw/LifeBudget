@@ -48,6 +48,9 @@ export function savePlan({ name, note, type = 'expense', estimate }) {
 const COMPARE_KEY = 'lifebudget.comparison'
 export const loadComparison = () => {
   const c = read(COMPARE_KEY, null)
-  return c && Array.isArray(c.places) ? c : { places: [], editingId: null }
+  if (!c || !Array.isArray(c.places)) return { places: [], editingId: null }
+  // Older saves used a 'quick' preset mode, which was removed: treat it as a custom range.
+  const fix = (cat) => (cat && cat.mode !== 'estimate' ? { mode: 'custom', min: cat.min ?? '', max: cat.max ?? '' } : cat)
+  return { ...c, places: c.places.map((p) => ({ ...p, food: fix(p.food), transport: fix(p.transport) })) }
 }
 export const saveComparison = (c) => write(COMPARE_KEY, c)

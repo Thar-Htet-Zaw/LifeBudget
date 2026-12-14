@@ -61,7 +61,7 @@ export default function ComparisonResults() {
 
   function addAnother() {
     const c = loadComparison()
-    const p = emptyPlace()
+    const p = emptyPlace(estimates.food !== null)
     saveComparison({ places: [...c.places, p], editingId: p.id })
     navigate('/comparison')
   }

@@ -6,29 +6,26 @@ import { num } from './calc.js'
 const isNum = (x) => Number.isFinite(x)
 const orZero = (x) => (isNum(x) ? x : 0)
 
-// Quick-pick presets (baht per month, min–max).
-export const FOOD_PRESETS = [
-  { key: 'cook', label: 'Cook at home', min: 2500, max: 3500 },
-  { key: 'mixed', label: 'Mixed', min: 3500, max: 4500 },
-  { key: 'eatOut', label: 'Eat out', min: 4500, max: 6000 },
-]
-export const TRANSPORT_PRESETS = [
-  { key: 'walkBike', label: 'Walk / Bike', min: 0, max: 300 },
-  { key: 'public', label: 'Public transport', min: 800, max: 1300 },
-  { key: 'taxi', label: 'Motorbike taxi', min: 1500, max: 2500 },
-  { key: 'vehicle', label: 'Own vehicle', min: 2000, max: 3500 },
-]
+// Food and transport per place come ONLY from the user: their calculator
+// estimate, or a range they type. There are no fixed presets, because costs
+// vary too much by area to defend one number for everyone.
+//
+// PLANNED (needs real user data, after Supabase): a "Students here spend…"
+// option that suggests food/transport ranges from what other users living at
+// or near the same accommodation reported (e.g. 25th–75th percentile), shown
+// only when that place has enough entries. See README → Planned.
 
 let counter = 0
-export function emptyPlace() {
+// hasEstimate: start with 'Use my estimate' when the calculator is finished.
+export function emptyPlace(hasEstimate = false) {
   counter += 1
   return {
     id: Date.now().toString(36) + counter,
     name: '', location: '',
     rentMin: '', rentMax: '',
     people: '1',
-    food: { mode: 'quick', preset: 'mixed', min: '', max: '' }, // mode: 'estimate' | 'quick' | 'custom'
-    transport: { mode: 'quick', preset: 'public', min: '', max: '' },
+    food: { mode: hasEstimate ? 'estimate' : 'custom', min: '', max: '' }, // mode: 'estimate' | 'custom'
+    transport: { mode: hasEstimate ? 'estimate' : 'custom', min: '', max: '' },
     elec: { rate: '', usageMin: '', usageMax: '' },
     water: { rate: '', usageMin: '', usageMax: '' },
     share: true, // share anonymously with the community (opt-out)
@@ -59,11 +56,10 @@ function people(place) {
 }
 
 // Food or transport range. `estimate` is the user's calculator value (or null).
-function categoryRange(cat, presets, estimate) {
+// Anything that is not 'estimate' is treated as a custom range.
+function categoryRange(cat, estimate) {
   if (cat.mode === 'estimate') return isNum(estimate) ? range(estimate, estimate) : range(0, 0)
-  if (cat.mode === 'custom') return range(orZero(num(cat.min)), orZero(num(cat.max)))
-  const p = presets.find((x) => x.key === cat.preset) || presets[0]
-  return range(p.min, p.max)
+  return range(orZero(num(cat.min)), orZero(num(cat.max)))
 }
 
 // Utilities for the whole room, given usage min/max; then split.
@@ -81,8 +77,8 @@ export function placeCost(place, estimates = {}) {
   const n = people(place)
   const rent = round(range(orZero(num(place.rentMin)) / n, orZero(num(place.rentMax)) / n))
   const utilities = round(utilityRange(place).share)
-  const food = round(categoryRange(place.food, FOOD_PRESETS, estimates.food ?? null))
-  const transport = round(categoryRange(place.transport, TRANSPORT_PRESETS, estimates.transport ?? null))
+  const food = round(categoryRange(place.food, estimates.food ?? null))
+  const transport = round(categoryRange(place.transport, estimates.transport ?? null))
   const parts = { rent, utilities, food, transport }
   const total = ['min', 'typ', 'max'].reduce((acc, k) => ({ ...acc, [k]: rent[k] + utilities[k] + food[k] + transport[k] }), {})
   return { parts, total, people: n }
@@ -106,7 +102,7 @@ export function validatePlace(place, estimates = {}) {
   for (const [key, label, est] of [['food', 'food', estimates.food], ['transport', 'transport', estimates.transport]]) {
     const c = place[key]
     if (c.mode === 'estimate' && !isNum(est)) e[key + '.mode'] = 'Finish the Expense Calculator first, or choose another option.'
-    if (c.mode === 'custom') {
+    if (c.mode !== 'estimate') {
       const a = num(c.min), b = num(c.max)
       if (!isNum(a) || a < 0) e[key + '.min'] = `Enter the minimum ${label} cost.`
       if (!isNum(b) || b < 0) e[key + '.max'] = `Enter the maximum ${label} cost.`
