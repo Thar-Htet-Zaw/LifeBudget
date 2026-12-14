@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import AuthLayout from './AuthLayout.jsx'
 import AuthField from './AuthField.jsx'
+import GoogleButton from './GoogleButton.jsx'
 import { Note } from '../../components/forms.jsx'
 import { supabase } from '../../lib/supabase.js'
 import { useAuth, authMessage } from '../../auth/AuthProvider.jsx'
@@ -50,6 +51,7 @@ export default function Signup() {
     <AuthLayout title="Create your account" subtitle="Save your estimates and plans and use them on any device.">
       <form className="auth-form" onSubmit={submit} noValidate>
         {failure && <Note kind="error">{failure}</Note>}
+        <GoogleButton label="Sign up with Google" onError={setFailure} />
         <AuthField label="Full name" value={form.name} onChange={set('name')} error={errors.name} autoComplete="name" autoFocus />
         <AuthField label="Email" type="email" value={form.email} onChange={set('email')} error={errors.email} autoComplete="email" />
         <AuthField label="Password" type="password" value={form.password} onChange={set('password')} error={errors.password}

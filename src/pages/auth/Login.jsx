@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import AuthLayout from './AuthLayout.jsx'
 import AuthField from './AuthField.jsx'
+import GoogleButton from './GoogleButton.jsx'
 import { Note } from '../../components/forms.jsx'
 import { supabase } from '../../lib/supabase.js'
 import { useAuth, authMessage } from '../../auth/AuthProvider.jsx'
@@ -40,6 +41,7 @@ export default function Login() {
           <Note>Your account will be deleted on {new Date(new Date(deletedAt).getTime() + 3 * 864e5).toLocaleDateString('en-GB', { dateStyle: 'medium' })}. Log in before then to restore it.</Note>
         )}
         {failure && <Note kind="error">{failure}</Note>}
+        <GoogleButton label="Continue with Google" onError={setFailure} />
         <AuthField label="Email" type="email" value={email} onChange={setEmail} error={errors.email} autoComplete="email" autoFocus />
         <AuthField label="Password" type="password" value={password} onChange={setPassword} error={errors.password} autoComplete="current-password" />
         <Link to="/forgot-password" className="link-button align-end">Forgot password?</Link>

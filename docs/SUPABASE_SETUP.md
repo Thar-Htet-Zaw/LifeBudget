@@ -40,3 +40,19 @@ Until these steps are done the app runs in **local mode**: no accounts, data sta
 - The free plan sends only a few auth emails per hour (password reset). Fine for testing.
 - Free projects pause after about a week with no activity; open the Supabase dashboard and click **Restore** if that happens.
 - To switch accounts off again, set `VITE_LOCAL_MODE=true` on Vercel and redeploy.
+
+## 5. Google sign-in (optional)
+1. **Supabase → Authentication → Sign In / Providers → Google**: open it and copy the **Callback URL**
+   (looks like `https://<project-id>.supabase.co/auth/v1/callback`). Leave this tab open.
+2. Go to https://console.cloud.google.com → sign in → top bar project picker → **New project** → name `LifeBudget` → Create.
+3. **APIs & Services → OAuth consent screen** (may be called **Google Auth Platform → Branding**):
+   app name `LifeBudget`, your email as support and developer contact, audience **External** → Save.
+   Under **Audience**, click **Publish app** (otherwise only test users you add can sign in).
+4. **APIs & Services → Credentials → Create credentials → OAuth client ID** (or **Clients → Create client**):
+   - Application type: **Web application**, name `LifeBudget web`
+   - **Authorized JavaScript origins**: `https://lifebudget-rouge.vercel.app` and `http://localhost:5173`
+   - **Authorized redirect URIs**: the Supabase **Callback URL** from step 1
+   - Create → copy the **Client ID** and **Client secret**.
+5. Back in **Supabase → Google provider**: switch **Enable**, paste Client ID and Client secret → Save.
+6. **Vercel → Environment Variables**: add `VITE_GOOGLE_AUTH` = `true` (Config, all environments) → Redeploy.
+   (and `VITE_GOOGLE_AUTH=true` in `.env.local` on your Mac.)
