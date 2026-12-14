@@ -123,6 +123,12 @@ create policy "read own community entry" on public.community_places for select u
 
 grant execute on function public.search_community(text) to anon, authenticated;
 
+-- Let the app reach the tables through the Data API (row-level security above still decides which rows).
+-- Needed when "Grant API access to new tables automatically" was left off when creating the project.
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.profiles, public.estimates, public.comparisons, public.plans to authenticated;
+grant select, insert, update on public.community_places to authenticated;
+
 -- ============ Delete account after the 3-day grace period ============
 -- Requires the pg_cron extension: Database → Extensions → enable "pg_cron", then run this part.
 create or replace function public.purge_deleted_accounts()

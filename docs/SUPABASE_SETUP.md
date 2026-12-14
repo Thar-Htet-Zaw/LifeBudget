@@ -6,7 +6,9 @@ Until these steps are done the app runs in **local mode**: no accounts, data sta
 ## 1. Create the project
 1. Go to https://supabase.com → **Start your project** → sign in with GitHub.
 2. **New project**: name `lifebudget`, choose a strong database password (save it somewhere safe),
-   region **Southeast Asia (Singapore)**, Free plan → **Create new project**. Wait ~2 minutes.
+   region **Asia-Pacific**, Free plan.
+   Under **Data access** keep *Enable Data API* ticked and tick *Grant API access to new tables automatically*
+   and *Enable RLS on new tables automatically*. Postgres type: default. → **Create new project**. Wait ~2 minutes.
 
 ## 2. Create the tables
 1. Left sidebar → **SQL Editor** → **New query**.
