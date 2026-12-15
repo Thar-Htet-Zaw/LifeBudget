@@ -1,4 +1,5 @@
-import { formatShort } from '../lib/format.js'
+import { formatShort, formatBaht } from '../lib/format.js'
+import { useShowValues, useIsPhone, useWidth, valueLabel } from '../lib/chartValues.js'
 
 // Stacked bar chart of the total cost over time, drawn with plain SVG.
 // bars: [{ label, total, segments: [{ key, color, value }] }]
@@ -11,8 +12,12 @@ function niceStep(rawStep) {
 }
 
 export default function ProjectionChart({ bars }) {
-  const width = 420, height = 220
-  const left = 46, right = 10, top = 12, bottom = 34
+  const [show] = useShowValues()
+  const phone = useIsPhone()
+  const [box, measured] = useWidth(420)
+  // Drawn at the real width (at most 640 wide) so text stays readable on phones.
+  const width = Math.min(measured, 640), height = width < 380 ? 200 : 220
+  const left = 46, right = 10, top = show ? 26 : 12, bottom = 34
   const plotW = width - left - right
   const plotH = height - top - bottom
   const highest = Math.max(...bars.map((b) => b.total))
@@ -25,7 +30,8 @@ export default function ProjectionChart({ bars }) {
   const y = (v) => top + plotH - (v / max) * plotH
 
   return (
-    <svg viewBox={`0 0 ${width} ${height}`} className="chart-svg" role="img" aria-label="Projected total cost over time">
+    <div ref={box} className="chart-box-svg">
+    <svg viewBox={`0 0 ${width} ${height}`} width={width} height={height} className="chart-svg" role="img" aria-label="Projected total cost over time">
       {ticks.map((t) => (
         <g key={t}>
           <line x1={left} x2={width - right} y1={y(t)} y2={y(t)} stroke="#E8EEFA" />
@@ -39,14 +45,16 @@ export default function ProjectionChart({ bars }) {
           <g key={b.label}>
             {b.segments.map((s) => {
               const h = (s.value / max) * plotH
-              const rect = <rect key={s.key} x={x} y={y(acc + s.value)} width={barW} height={h} fill={s.color} />
+              const rect = <rect key={s.key} x={x} y={y(acc + s.value)} width={barW} height={h} fill={s.color}><title>{`${b.label}, ${s.label || s.key}: ${formatBaht(Math.round(s.value))}`}</title></rect>
               acc += s.value
               return rect
             })}
+            {show && <text x={x + barW / 2} y={y(b.total) - 6} textAnchor="middle" className="bar-value" fill="#14264F">{valueLabel(b.total, phone)}</text>}
             <text x={x + barW / 2} y={height - 12} textAnchor="middle" className="axis-text">{b.label}</text>
           </g>
         )
       })}
     </svg>
+    </div>
   )
 }

@@ -11,6 +11,8 @@ import { formatBaht } from '../lib/format.js'
 import DonutChart from '../components/DonutChart.jsx'
 import usePlanActions from './plans/usePlanActions.jsx'
 import { ArrowLeftIcon, EditIcon, CopyIcon, TrashIcon, CheckIcon } from '../components/icons.jsx'
+import { ChartHead } from '../components/ShowValuesToggle.jsx'
+import { YearLegend } from '../components/YearChart.jsx'
 
 function ExpenseView({ est }) {
   if (!isComplete(est)) return <div className="card empty-card"><p className="muted">This estimate was saved before it was finished.</p></div>
@@ -25,7 +27,7 @@ function ExpenseView({ est }) {
           <span className="stat-note">12 months at the typical cost</span></div></div>
       </section>
       <section className="card">
-        <h2>Monthly Breakdown</h2>
+        <ChartHead title="Monthly Breakdown" />
         <div className="donut-wrap">
           <DonutChart segments={parts} centerTop={formatBaht(r.total.typ)} centerBottom="per month" />
           <ul className="legend">
@@ -74,7 +76,7 @@ function SimulationView({ scenario }) {
         <div className="card stat-card"><div><span className="stat-label">Difference</span><strong className={'stat-value ' + (r.difference > 0 ? 'bad' : 'good')}>{r.difference >= 0 ? '+' : '−'}{formatBaht(Math.abs(r.difference))}</strong></div></div>
       </section>
       <section className="card">
-        <h2>Cost per year</h2>
+        <ChartHead title="Cost per year"><YearLegend /></ChartHead>
         <p className="muted small">Based on {scenario.base.name || 'an estimate'} · {on.join(' · ')}</p>
         <YearChart years={r.years} />
       </section>

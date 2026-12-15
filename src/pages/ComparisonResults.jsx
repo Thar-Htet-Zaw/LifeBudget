@@ -8,6 +8,8 @@ import { loadComparison, saveComparison, savePlan, getActivePlan, getPlan, updat
 import { myEstimates } from '../lib/estimates.js'
 import { formatBaht, formatShort } from '../lib/format.js'
 import { TrophyIcon, ArrowLeftIcon, PlusIcon, SaveIcon } from '../components/icons.jsx'
+import { ChartHead } from '../components/ShowValuesToggle.jsx'
+import { useShowValues, useIsPhone, valueLabel } from '../lib/chartValues.js'
 
 const BASES = [
   { value: 'typ', label: 'Typical', word: 'typical' },
@@ -28,6 +30,8 @@ export default function ComparisonResults() {
   const [basis, setBasis] = useState('typ')
   const [months, setMonths] = useState('1')
   const [saving, setSaving] = useState(false)
+  const [showValues] = useShowValues()
+  const phone = useIsPhone()
   const [saved, setSaved] = useState(null)
   const [active, setActive] = useState(() => { const a = getActivePlan(); return a?.type === 'comparison' ? getPlan(a.id) : null })
   const close = useCallback(() => setSaving(false), [])
@@ -134,7 +138,7 @@ export default function ComparisonResults() {
       </section>
 
       <section className="card">
-        <h2>Monthly cost range (best – worst case)</h2>
+        <ChartHead title="Monthly cost range (best – worst case)" />
         <div className="range-chart">
           {ranked.map((r) => {
             const pct = (v) => (v / chartMax) * 100 + '%'
@@ -144,6 +148,12 @@ export default function ComparisonResults() {
                 <span className="range-track">
                   <span className="range-bar" data-i={r.index % 6} style={{ left: pct(r.cost.total.min), width: `calc(${pct(r.cost.total.max - r.cost.total.min)} + 8px)` }} />
                   <span className="range-dot" style={{ left: pct(r.cost.total[basis]) }} title={`${b.label}: ${formatBaht(r.cost.total[basis])}`} />
+                  {showValues && (
+                    <span className={'range-ends' + (r.cost.total.min / chartMax > 0.55 ? ' end' : '')}
+                      style={r.cost.total.min / chartMax > 0.55 ? { right: `calc(100% - ${pct(r.cost.total.max)} - 8px)` } : { left: pct(r.cost.total.min) }}>
+                      {valueLabel(r.cost.total.min, phone)} – {valueLabel(r.cost.total.max, phone)}
+                    </span>
+                  )}
                 </span>
                 <span className="range-value">{formatBaht(r.cost.total[basis])}</span>
               </div>

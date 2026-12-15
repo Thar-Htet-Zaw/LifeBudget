@@ -9,6 +9,7 @@ import ProjectionChart from '../components/ProjectionChart.jsx'
 import SavePlanDialog from '../components/SavePlanDialog.jsx'
 import { WalletIcon, CalendarIcon, CheckIcon, AlertIcon, ArrowLeftIcon, CompareIcon, SlidersIcon, SaveIcon } from '../components/icons.jsx'
 import { Note } from '../components/forms.jsx'
+import { ChartHead } from '../components/ShowValuesToggle.jsx'
 
 export default function Results() {
   const [est, setEst] = useState(loadEstimate)
@@ -37,7 +38,7 @@ export default function Results() {
   const bars = PERIODS.map((p) => ({
     label: p.label,
     total: r.total.typ * p.months,
-    segments: CATEGORIES.map((c) => ({ key: c.key, color: c.color, value: r.monthly[c.key] * p.months })),
+    segments: CATEGORIES.map((c) => ({ key: c.key, label: c.label, color: c.color, value: r.monthly[c.key] * p.months })),
   }))
 
   function applyBudget(text) {
@@ -90,7 +91,7 @@ export default function Results() {
 
       <section className="chart-row">
         <div className="card">
-          <h2>Monthly Breakdown</h2>
+          <ChartHead title="Monthly Breakdown" />
           <div className="donut-wrap">
             <DonutChart segments={breakdown} centerTop={formatBaht(r.total.typ)} centerBottom="per month" />
             <ul className="legend">
@@ -106,7 +107,7 @@ export default function Results() {
           </div>
         </div>
         <div className="card">
-          <h2>Long-Term Projection</h2>
+          <ChartHead title="Long-Term Projection" />
           <ProjectionChart bars={bars} />
           <p className="stat-note">4-year total: {formatBaht(r.total.typ * 48)} (constant prices, estimate).</p>
         </div>

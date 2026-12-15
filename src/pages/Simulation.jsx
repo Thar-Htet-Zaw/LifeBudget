@@ -8,6 +8,8 @@ import { analyze, isComplete } from '../lib/calc.js'
 import { loadEstimate, loadPlans, getPlan, loadSimulation, saveSimulation, savePlan, updatePlan, getActivePlan, setActivePlan } from '../lib/storage.js'
 import { formatBaht } from '../lib/format.js'
 import { ArrowRightIcon, ArrowLeftIcon, PlusIcon, TrashIcon, SaveIcon, InfoIcon } from '../components/icons.jsx'
+import { ChartHead } from '../components/ShowValuesToggle.jsx'
+import { YearLegend } from '../components/YearChart.jsx'
 
 const TABS = [{ value: 'scenarios', label: 'Scenarios' }, { value: 'results', label: 'Results' }, { value: 'comparison', label: 'Comparison' }]
 
@@ -185,8 +187,7 @@ export default function Simulation() {
 
           {tab === 'results' ? (
             <section className="card">
-              <div className="chart-head"><h2>Cost per year</h2>
-                <span className="legend-inline"><span className="dot" style={{ background: '#14264F' }} /> Without changes <span className="dot" style={{ background: '#3B6FE0' }} /> With scenarios</span></div>
+              <ChartHead title="Cost per year"><YearLegend /></ChartHead>
               <YearChart years={result.years} />
               <div className="year-table" role="table" aria-label="Cost per year">
                 <div className="yt-row head" role="row"><span role="columnheader">Year</span><span role="columnheader">Without changes</span><span role="columnheader">With scenarios</span><span role="columnheader">Difference</span></div>

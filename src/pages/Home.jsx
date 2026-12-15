@@ -7,6 +7,7 @@ import { CATEGORIES, PERIODS } from '../lib/categories.js'
 import DonutChart from '../components/DonutChart.jsx'
 import ProjectionChart from '../components/ProjectionChart.jsx'
 import { CalculatorIcon, CompareIcon, SlidersIcon, ChartIcon, ArrowRightIcon, BulbIcon, InfoIcon } from '../components/icons.jsx'
+import { ChartHead } from '../components/ShowValuesToggle.jsx'
 
 const FEATURES = [
   { to: '/calculator', title: 'Calculate Your Expenses', text: 'Enter your monthly and daily costs to get a clear breakdown.', Icon: CalculatorIcon, tone: 'blue' },
@@ -36,7 +37,7 @@ function summarize(est) {
     monthlyTotal: total,
     yearlyTotal: r.yearly,
     breakdown: CATEGORIES.map((c) => ({ ...c, amount: r.monthly[c.key], share: total > 0 ? r.monthly[c.key] / total : 0 })),
-    projection: PERIODS.map((p) => ({ label: p.label, total: total * p.months, segments: CATEGORIES.map((c) => ({ key: c.key, color: c.color, value: r.monthly[c.key] * p.months })) })),
+    projection: PERIODS.map((p) => ({ label: p.label, total: total * p.months, segments: CATEGORIES.map((c) => ({ key: c.key, label: c.label, color: c.color, value: r.monthly[c.key] * p.months })) })),
     budget: budgetStatus(est, total),
   }
 }
@@ -157,7 +158,7 @@ export default function Home() {
 
               <div className="chart-row">
                 <div className="chart-box">
-                  <h3>Expense Breakdown (Monthly)</h3>
+                  <ChartHead as="h3" title="Expense Breakdown (Monthly)" />
                   <div className="donut-wrap">
                     <DonutChart
                       segments={summary.breakdown}
@@ -177,7 +178,7 @@ export default function Home() {
                   </div>
                 </div>
                 <div className="chart-box">
-                  <h3>Long-Term Projection</h3>
+                  <ChartHead as="h3" title="Long-Term Projection" />
                   <ProjectionChart bars={summary.projection} />
                   <p className="stat-note">Total cost in baht, assuming constant prices.</p>
                 </div>
