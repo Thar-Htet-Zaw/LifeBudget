@@ -3,6 +3,8 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { getPlan } from '../lib/storage.js'
 import { analyze, isComplete } from '../lib/calc.js'
 import { rankPlaces, letterFor } from '../lib/compare.js'
+import { simulate } from '../lib/simulate.js'
+import YearChart from '../components/YearChart.jsx'
 import { CATEGORIES } from '../lib/categories.js'
 import { PLAN_TYPES, formatDate } from '../lib/plans.js'
 import { formatBaht } from '../lib/format.js'
@@ -58,6 +60,28 @@ function ComparisonView({ places, estimates }) {
   )
 }
 
+function SimulationView({ scenario }) {
+  const est = scenario?.base?.estimate
+  if (!est || !isComplete(est)) return <div className="card empty-card"><p className="muted">This simulation has no base estimate.</p></div>
+  const r = simulate(est, scenario)
+  const on = [scenario.rent.on && `Rent +${scenario.rent.pct}% / year`, scenario.inflation.on && `Inflation ${scenario.inflation.pct}% / year`,
+    scenario.hot.on && `Hot season +${scenario.hot.extraUnits} kWh / month`, scenario.extra.on && `${scenario.extra.items.filter((i) => i.name).length} extra cost(s)`].filter(Boolean)
+  return (
+    <>
+      <section className="results-cards">
+        <div className="card stat-card"><div><span className="stat-label">Without changes ({r.n} yrs)</span><strong className="stat-value">{formatBaht(r.originalTotal)}</strong></div></div>
+        <div className="card stat-card"><div><span className="stat-label">With scenarios</span><strong className="stat-value accent">{formatBaht(r.simulatedTotal)}</strong></div></div>
+        <div className="card stat-card"><div><span className="stat-label">Difference</span><strong className={'stat-value ' + (r.difference > 0 ? 'bad' : 'good')}>{r.difference >= 0 ? '+' : '−'}{formatBaht(Math.abs(r.difference))}</strong></div></div>
+      </section>
+      <section className="card">
+        <h2>Cost per year</h2>
+        <p className="muted small">Based on {scenario.base.name || 'an estimate'} · {on.join(' · ')}</p>
+        <YearChart years={r.years} />
+      </section>
+    </>
+  )
+}
+
 export default function PlanView() {
   const [params] = useSearchParams()
   const navigate = useNavigate()
@@ -90,12 +114,14 @@ export default function PlanView() {
         </div>
       </header>
 
-      {plan.type === 'comparison' ? <ComparisonView places={plan.estimate?.places || []} estimates={plan.estimate?.estimates} /> : <ExpenseView est={plan.estimate} />}
+      {plan.type === 'comparison' ? <ComparisonView places={plan.estimate?.places || []} estimates={plan.estimate?.estimates} />
+        : plan.type === 'simulation' ? <SimulationView scenario={plan.estimate?.scenario} />
+        : <ExpenseView est={plan.estimate} />}
 
       <section className="card next-steps">
         <div className="grow">
           <h2>Use this plan</h2>
-          <p className="muted small">Load it into the {plan.type === 'comparison' ? 'Comparison' : 'Expense Calculator'} to change it. You can then update this plan or save a new one.</p>
+          <p className="muted small">Load it into the {{ comparison: 'Comparison', simulation: 'Simulation' }[plan.type] || 'Expense Calculator'} to change it. You can then update this plan or save a new one.</p>
         </div>
         <button type="button" className="btn btn-primary" onClick={() => actions.use(plan)}><CheckIcon size={18} /> Use this plan</button>
       </section>

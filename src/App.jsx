@@ -10,6 +10,7 @@ import Comparison from './pages/Comparison.jsx'
 import ComparisonResults from './pages/ComparisonResults.jsx'
 import Settings from './pages/Settings.jsx'
 import SavedPlans from './pages/SavedPlans.jsx'
+import Simulation from './pages/Simulation.jsx'
 import PlanView from './pages/PlanView.jsx'
 import Placeholder from './pages/Placeholder.jsx'
 import Login from './pages/auth/Login.jsx'
@@ -30,7 +31,7 @@ function AppPages() {
         <Route path="/calculator/results" element={<Results />} />
         <Route path="/comparison" element={<Comparison />} />
         <Route path="/comparison/results" element={<ComparisonResults />} />
-        <Route path="/simulation" element={<Placeholder title="Simulation" note="Coming soon." />} />
+        <Route path="/simulation" element={<Simulation />} />
         <Route path="/plans" element={<SavedPlans />} />
         <Route path="/plans/view" element={<PlanView />} />
         <Route path="/settings" element={<Settings />} />

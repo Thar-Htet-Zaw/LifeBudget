@@ -16,7 +16,7 @@ npm run build    # production build in dist/
 
 See **[docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md)**. Without it, the app runs in local mode (no accounts).
 
-## What works now (v0.5)
+## What works now (v0.6)
 
 - **Expense Calculator** (`/calculator`), 4 steps:
   1. Accommodation & Utilities: single rent or min–max range, any number of people sharing,
@@ -46,6 +46,10 @@ See **[docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md)**. Without it, the app ru
   ⋯ menu with Open, Rename, Duplicate, Delete (with confirmation). Works for guests (this browser) and accounts (synced).
   - **Plan view** (`/plans/view?id=…`): read-only results, then *Use this plan* loads it into the calculator or comparison
     (asks before replacing current work). Results then offer *Update "plan"* or *Save as new plan*.
+- **Simulation** (`/simulation`): start from the current estimate or a saved expense plan; simulate 1–5 years with
+  rent increase (% per year, compounding), price inflation (% per year on food, transport and bills; source: Thai headline CPI),
+  hot-season electricity (extra kWh in Mar–May × your rate ÷ people sharing) and extra costs (monthly or one-time in a chosen year).
+  Tabs: Scenarios, Results (per-year chart and table), Comparison (by category). Save as a Simulation plan.
 - **Home** shows the latest estimate.
 - Everything is saved in the browser (local mode). Supabase accounts come next.
 
@@ -67,6 +71,8 @@ See **[docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md)**. Without it, the app ru
 | `src/pages/Settings.jsx` | Profile and Delete Account |
 | `src/pages/SavedPlans.jsx`, `src/pages/PlanView.jsx`, `src/pages/plans/*` | Saved Plans list, single plan view, plan actions |
 | `src/lib/plans.js` | Plan summaries for cards |
+| `src/lib/simulate.js` | Simulation calculations and validation (tested in `tests/simulate.test.js`) |
+| `src/pages/Simulation.jsx`, `src/components/YearChart.jsx` | Simulation page and per-year chart |
 | `supabase/schema.sql` | Database tables, security rules, community search, account purge job |
 | `src/pages/Calculator.jsx` | Wizard: steps, navigation, error handling |
 | `src/pages/calculator/*` | One file per step + the right-hand summary panel |

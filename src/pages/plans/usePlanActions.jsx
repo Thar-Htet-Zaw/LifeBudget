@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ConfirmDialog, RenameDialog } from '../../components/Dialogs.jsx'
-import { updatePlan, deletePlan, duplicatePlan, saveEstimate, saveComparison, setActivePlan, loadEstimate, loadComparison } from '../../lib/storage.js'
+import { updatePlan, deletePlan, duplicatePlan, saveEstimate, saveComparison, setActivePlan, loadEstimate, loadComparison, loadSimulation, saveSimulation } from '../../lib/storage.js'
 
 // Shared actions for a plan (used by the list and the single-plan view).
 // Returns { open, rename, duplicate, remove, use, dialogs } — render `dialogs` once.
@@ -10,12 +10,17 @@ export default function usePlanActions(onChange = () => {}) {
   const [dialog, setDialog] = useState(null)
 
   function hasCurrentWork(type) {
+    if (type === 'simulation') return Boolean(loadSimulation())
     if (type === 'comparison') return loadComparison().places.some((p) => p.name)
     const est = loadEstimate()
     return Boolean(est.accommodation.rent || est.accommodation.rentMin || est.food.mode)
   }
   function load(plan) {
-    if (plan.type === 'comparison') {
+    if (plan.type === 'simulation') {
+      saveSimulation(structuredClone(plan.estimate.scenario))
+      setActivePlan(plan.id, plan.type)
+      navigate('/simulation?tab=results')
+    } else if (plan.type === 'comparison') {
       saveComparison({ places: structuredClone(plan.estimate.places), editingId: null })
       setActivePlan(plan.id, plan.type)
       navigate('/comparison/results')
@@ -47,7 +52,7 @@ export default function usePlanActions(onChange = () => {}) {
       </ConfirmDialog>
     )
   } else if (dialog?.kind === 'use') {
-    const what = dialog.plan.type === 'comparison' ? 'comparison' : 'expense estimate'
+    const what = { comparison: 'comparison', simulation: 'simulation' }[dialog.plan.type] || 'expense estimate'
     dialogs = (
       <ConfirmDialog title={`Replace your current ${what}?`} confirmLabel="Use this plan" onCancel={close}
         onConfirm={() => { close(); load(dialog.plan) }}>

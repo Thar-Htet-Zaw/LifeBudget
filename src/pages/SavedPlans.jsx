@@ -9,7 +9,7 @@ import { Note } from '../components/forms.jsx'
 import { SearchIcon, CalculatorIcon, CompareIcon, SlidersIcon, ArrowRightIcon, FileIcon, BulbIcon, PlusIcon } from '../components/icons.jsx'
 
 const ICONS = { expense: CalculatorIcon, comparison: CompareIcon, simulation: SlidersIcon }
-const TABS = [['all', 'All Plans'], ['expense', 'Expense Plans'], ['comparison', 'Comparisons']]
+const TABS = [['all', 'All Plans'], ['expense', 'Expense Plans'], ['comparison', 'Comparisons'], ['simulation', 'Simulations']]
 
 export default function SavedPlans() {
   const { cloudEnabled, user } = useAuth()
@@ -47,7 +47,7 @@ export default function SavedPlans() {
         <div className="card empty-card centered">
           <span className="icon-circle tone-blue big"><FileIcon size={28} /></span>
           <p className="empty-title">No saved plans yet</p>
-          <p className="muted">Plans you save from the Expense Calculator or Comparison results will appear here.</p>
+          <p className="muted">Plans you save from the Expense Calculator, Comparison or Simulation will appear here.</p>
           <div className="empty-actions">
             <Link to="/calculator" className="btn btn-primary">Start an expense plan</Link>
             <Link to="/comparison" className="btn btn-ghost">Compare accommodations</Link>
@@ -108,6 +108,7 @@ export default function SavedPlans() {
                   <li><span className="grow">Total plans</span><strong>{plans.length}</strong></li>
                   <li><span className="grow">Expense plans</span><strong>{count('expense')}</strong></li>
                   <li><span className="grow">Comparisons</span><strong>{count('comparison')}</strong></li>
+                  <li><span className="grow">Simulations</span><strong>{count('simulation')}</strong></li>
                 </ul>
               </section>
               <section className="card">

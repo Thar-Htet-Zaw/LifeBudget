@@ -3,7 +3,7 @@
 // change to Supabase, and pulls the account's data into this storage on login.
 import { emptyEstimate } from './calc.js'
 
-const KEYS = { estimate: 'lifebudget.estimate', step: 'lifebudget.step', plans: 'lifebudget.plans', comparison: 'lifebudget.comparison', owner: 'lifebudget.owner', activePlan: 'lifebudget.activePlan' }
+const KEYS = { estimate: 'lifebudget.estimate', step: 'lifebudget.step', plans: 'lifebudget.plans', comparison: 'lifebudget.comparison', owner: 'lifebudget.owner', activePlan: 'lifebudget.activePlan', simulation: 'lifebudget.simulation' }
 
 let syncer = null // (kind, payload) => void ; set by cloud.js while logged in
 export function setSyncer(fn) { syncer = fn }
@@ -124,3 +124,7 @@ export function replaceLocal({ estimate, comparison, plans }, ownerId) {
 export function clearLocal() {
   try { for (const k of [...Object.values(KEYS), 'lifebudget.pending']) window.localStorage.removeItem(k) } catch { /* ignore */ }
 }
+
+// ---------- Simulation (saved on this device; save as a plan to keep it in the account) ----------
+export const loadSimulation = () => read(KEYS.simulation, null)
+export const saveSimulation = (sc) => write(KEYS.simulation, sc)

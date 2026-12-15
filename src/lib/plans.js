@@ -25,6 +25,12 @@ export function planSummary(plan) {
     const r = analyze(est)
     return { value: `${formatBaht(r.total.typ)} / month`, detail: `${formatBaht(r.yearly)} / year` }
   }
+  if (plan.type === 'simulation') {
+    const s = plan.estimate?.summary
+    if (!s) return { value: 'Simulation', detail: '' }
+    const sign = s.difference >= 0 ? '+' : '−'
+    return { value: `${sign}${formatBaht(Math.abs(s.difference))} over ${s.years} year${s.years > 1 ? 's' : ''}`, detail: `Based on ${plan.estimate.scenario?.base?.name || 'an estimate'}` }
+  }
   return { value: '', detail: '' }
 }
 
