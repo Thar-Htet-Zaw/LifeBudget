@@ -11,8 +11,8 @@ function niceStep(rawStep) {
   return 10 * power
 }
 
-export default function ProjectionChart({ bars }) {
-  const [show] = useShowValues()
+export default function ProjectionChart({ bars , valuesId }) {
+  const [show] = useShowValues(valuesId)
   const phone = useIsPhone()
   const [box, measured] = useWidth(420)
   // Drawn at the real width (at most 640 wide) so text stays readable on phones.

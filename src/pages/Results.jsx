@@ -91,9 +91,9 @@ export default function Results() {
 
       <section className="chart-row">
         <div className="card">
-          <ChartHead title="Monthly Breakdown" />
+          <ChartHead id="results-donut" title="Monthly Breakdown" />
           <div className="donut-wrap">
-            <DonutChart segments={breakdown} centerTop={formatBaht(r.total.typ)} centerBottom="per month" />
+            <DonutChart valuesId="results-donut" segments={breakdown} centerTop={formatBaht(r.total.typ)} centerBottom="per month" />
             <ul className="legend">
               {breakdown.map((c) => (
                 <li key={c.key}>
@@ -107,8 +107,8 @@ export default function Results() {
           </div>
         </div>
         <div className="card">
-          <ChartHead title="Long-Term Projection" />
-          <ProjectionChart bars={bars} />
+          <ChartHead id="results-projection" title="Long-Term Projection" />
+          <ProjectionChart bars={bars} valuesId="results-projection" />
           <p className="stat-note">4-year total: {formatBaht(r.total.typ * 48)} (constant prices, estimate).</p>
         </div>
       </section>

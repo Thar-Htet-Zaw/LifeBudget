@@ -50,7 +50,7 @@ See **[docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md)**. Without it, the app ru
   rent increase (% per year, compounding), price inflation (% per year on food, transport and bills; source: Thai headline CPI),
   hot-season electricity (extra kWh in Mar–May × your rate ÷ people sharing) and extra costs (monthly or one-time in a chosen year).
   Tabs: Scenarios, Results (per-year chart and table), Comparison (by category). Save as a Simulation plan.
-- **Show values** switch beside every chart (donuts, projection, cost per year, comparison range): prints the exact amounts on the chart — short (฿141.2K) on phones, full (฿141,192) on larger screens. One setting for all charts, remembered on this device.
+- **Show values** switch beside every chart (donuts, projection, cost per year, comparison range): prints the exact amounts on the chart — short (฿141.2K) on phones, full (฿141,192) on larger screens. Each chart has its own switch (e.g. the Home pie and Home bars are separate, and Home and Results are separate), each remembered on this device.
 - **Home** shows the latest estimate.
 - Everything is saved in the browser (local mode). Supabase accounts come next.
 

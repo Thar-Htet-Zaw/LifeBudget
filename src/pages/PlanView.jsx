@@ -27,9 +27,9 @@ function ExpenseView({ est }) {
           <span className="stat-note">12 months at the typical cost</span></div></div>
       </section>
       <section className="card">
-        <ChartHead title="Monthly Breakdown" />
+        <ChartHead id="plan-donut" title="Monthly Breakdown" />
         <div className="donut-wrap">
-          <DonutChart segments={parts} centerTop={formatBaht(r.total.typ)} centerBottom="per month" />
+          <DonutChart valuesId="plan-donut" segments={parts} centerTop={formatBaht(r.total.typ)} centerBottom="per month" />
           <ul className="legend">
             {parts.map((c) => (
               <li key={c.key}><span className="dot" style={{ background: c.color }} /><span className="legend-name">{c.label}</span>
@@ -76,9 +76,9 @@ function SimulationView({ scenario }) {
         <div className="card stat-card"><div><span className="stat-label">Difference</span><strong className={'stat-value ' + (r.difference > 0 ? 'bad' : 'good')}>{r.difference >= 0 ? '+' : '−'}{formatBaht(Math.abs(r.difference))}</strong></div></div>
       </section>
       <section className="card">
-        <ChartHead title="Cost per year"><YearLegend /></ChartHead>
+        <ChartHead id="plan-years" title="Cost per year"><YearLegend /></ChartHead>
         <p className="muted small">Based on {scenario.base.name || 'an estimate'} · {on.join(' · ')}</p>
-        <YearChart years={r.years} />
+        <YearChart years={r.years} valuesId="plan-years" />
       </section>
     </>
   )

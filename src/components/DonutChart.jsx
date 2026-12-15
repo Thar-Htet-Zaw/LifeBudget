@@ -7,8 +7,8 @@ import { formatBaht } from '../lib/format.js'
 // Slices too thin for a badge are skipped; the legend beside the chart lists every amount.
 const FS = 10.5
 
-export default function DonutChart({ segments, centerTop, centerBottom }) {
-  const [show] = useShowValues()
+export default function DonutChart({ segments, centerTop, centerBottom , valuesId }) {
+  const [show] = useShowValues(valuesId)
   const phone = useIsPhone()
   const size = 180
   const stroke = 26

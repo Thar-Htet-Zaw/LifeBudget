@@ -4,10 +4,10 @@ import { useShowValues, useIsPhone, useWidth, valueLabel, textWidth } from '../l
 const FS = 11 // value label font size
 
 // Grouped bars per year: original (navy) vs with scenarios (blue).
-export default function YearChart({ years }) {
+export default function YearChart({ years , valuesId }) {
   // Draw at the real width so labels keep a readable size on phones and desktops.
   const [box, W] = useWidth(720)
-  const [show] = useShowValues()
+  const [show] = useShowValues(valuesId)
   const phone = useIsPhone()
   const H = W < 500 ? 220 : 280, L = 52, B = 30
   const max = Math.max(...years.map((y) => Math.max(y.originalTotal, y.simulatedTotal)), 1)

@@ -1,8 +1,8 @@
 import { Toggle } from './forms.jsx'
 import { useShowValues } from '../lib/chartValues.js'
 
-export default function ShowValuesToggle() {
-  const [on, setOn] = useShowValues()
+export default function ShowValuesToggle({ id }) {
+  const [on, setOn] = useShowValues(id)
   return (
     <div className="show-values">
       <span onClick={() => setOn(!on)}>Show values</span>
@@ -11,14 +11,14 @@ export default function ShowValuesToggle() {
   )
 }
 
-// Chart title with the switch on the right. Pass `as="h3"` for smaller titles.
-export function ChartHead({ title, as: Tag = 'h2', children }) {
+// Chart title with the switch on the right. `id` must match the chart's valuesId.
+export function ChartHead({ id, title, as: Tag = 'h2', children }) {
   return (
     <div className="chart-head">
       <Tag>{title}</Tag>
       <div className="chart-head-tools">
         {children}
-        <ShowValuesToggle />
+        <ShowValuesToggle id={id} />
       </div>
     </div>
   )

@@ -187,8 +187,8 @@ export default function Simulation() {
 
           {tab === 'results' ? (
             <section className="card">
-              <ChartHead title="Cost per year"><YearLegend /></ChartHead>
-              <YearChart years={result.years} />
+              <ChartHead id="sim-years" title="Cost per year"><YearLegend /></ChartHead>
+              <YearChart years={result.years} valuesId="sim-years" />
               <div className="year-table" role="table" aria-label="Cost per year">
                 <div className="yt-row head" role="row"><span role="columnheader">Year</span><span role="columnheader">Without changes</span><span role="columnheader">With scenarios</span><span role="columnheader">Difference</span></div>
                 {result.years.map((y) => (

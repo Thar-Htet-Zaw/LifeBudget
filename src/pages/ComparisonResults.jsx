@@ -30,7 +30,7 @@ export default function ComparisonResults() {
   const [basis, setBasis] = useState('typ')
   const [months, setMonths] = useState('1')
   const [saving, setSaving] = useState(false)
-  const [showValues] = useShowValues()
+  const [showValues] = useShowValues('cmp-range')
   const phone = useIsPhone()
   const [saved, setSaved] = useState(null)
   const [active, setActive] = useState(() => { const a = getActivePlan(); return a?.type === 'comparison' ? getPlan(a.id) : null })
@@ -138,7 +138,7 @@ export default function ComparisonResults() {
       </section>
 
       <section className="card">
-        <ChartHead title="Monthly cost range (best – worst case)" />
+        <ChartHead id="cmp-range" title="Monthly cost range (best – worst case)" />
         <div className="range-chart">
           {ranked.map((r) => {
             const pct = (v) => (v / chartMax) * 100 + '%'

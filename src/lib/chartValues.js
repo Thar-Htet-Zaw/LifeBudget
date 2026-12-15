@@ -1,30 +1,32 @@
 import { useEffect, useRef, useState } from 'react'
 import { formatBaht } from './format.js'
 
-// "Show values" on charts: one setting for every chart, remembered on this device.
-const KEY = 'lifebudget.showValues'
+// "Show values" on charts: each chart has its own setting (by id), remembered on this device.
+const PREFIX = 'lifebudget.showValues.'
 const EVENT = 'lifebudget:showValues'
 const PHONE = '(max-width: 640px)'
 
-function read() {
-  try { return localStorage.getItem(KEY) === '1' } catch { return false }
+function read(id) {
+  try { return localStorage.getItem(PREFIX + id) === '1' } catch { return false }
 }
 
-export function setShowValues(on) {
-  try { localStorage.setItem(KEY, on ? '1' : '0') } catch { /* storage may be blocked */ }
-  window.dispatchEvent(new Event(EVENT))
+export function setShowValues(id, on) {
+  try { localStorage.setItem(PREFIX + id, on ? '1' : '0') } catch { /* storage may be blocked */ }
+  window.dispatchEvent(new CustomEvent(EVENT, { detail: id }))
 }
 
-// Every chart and switch on the page uses this, so turning one on turns all on.
-export function useShowValues() {
-  const [on, setOn] = useState(read)
+// A chart and its own switch share one id (e.g. 'home-donut'); other charts are not affected.
+export function useShowValues(id) {
+  const [on, setOn] = useState(() => read(id))
   useEffect(() => {
-    const sync = () => setOn(read())
+    setOn(read(id))
+    const sync = (e) => { if (!e.detail || e.detail === id) setOn(read(id)) }
+    const storage = (e) => { if (e.key === PREFIX + id) setOn(read(id)) }
     window.addEventListener(EVENT, sync)
-    window.addEventListener('storage', sync)
-    return () => { window.removeEventListener(EVENT, sync); window.removeEventListener('storage', sync) }
-  }, [])
-  return [on, setShowValues]
+    window.addEventListener('storage', storage)
+    return () => { window.removeEventListener(EVENT, sync); window.removeEventListener('storage', storage) }
+  }, [id])
+  return [on, (v) => setShowValues(id, v)]
 }
 
 export function useIsPhone() {

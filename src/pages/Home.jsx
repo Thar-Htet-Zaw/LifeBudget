@@ -158,9 +158,10 @@ export default function Home() {
 
               <div className="chart-row">
                 <div className="chart-box">
-                  <ChartHead as="h3" title="Expense Breakdown (Monthly)" />
+                  <ChartHead id="home-donut" as="h3" title="Expense Breakdown (Monthly)" />
                   <div className="donut-wrap">
                     <DonutChart
+                      valuesId="home-donut"
                       segments={summary.breakdown}
                       centerTop={formatBaht(summary.monthlyTotal)}
                       centerBottom="per month"
@@ -178,8 +179,8 @@ export default function Home() {
                   </div>
                 </div>
                 <div className="chart-box">
-                  <ChartHead as="h3" title="Long-Term Projection" />
-                  <ProjectionChart bars={summary.projection} />
+                  <ChartHead id="home-projection" as="h3" title="Long-Term Projection" />
+                  <ProjectionChart bars={summary.projection} valuesId="home-projection" />
                   <p className="stat-note">Total cost in baht, assuming constant prices.</p>
                 </div>
               </div>
