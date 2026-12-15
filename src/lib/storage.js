@@ -3,7 +3,7 @@
 // change to Supabase, and pulls the account's data into this storage on login.
 import { emptyEstimate } from './calc.js'
 
-const KEYS = { estimate: 'lifebudget.estimate', step: 'lifebudget.step', plans: 'lifebudget.plans', comparison: 'lifebudget.comparison', owner: 'lifebudget.owner' }
+const KEYS = { estimate: 'lifebudget.estimate', step: 'lifebudget.step', plans: 'lifebudget.plans', comparison: 'lifebudget.comparison', owner: 'lifebudget.owner', activePlan: 'lifebudget.activePlan' }
 
 let syncer = null // (kind, payload) => void ; set by cloud.js while logged in
 export function setSyncer(fn) { syncer = fn }
@@ -42,6 +42,7 @@ export const loadStep = () => { const s = read(KEYS.step, 0); return Number.isIn
 export const saveStep = (s) => write(KEYS.step, s)
 
 export const loadPlans = () => read(KEYS.plans, [])
+export const getPlan = (id) => loadPlans().find((p) => p.id === id) || null
 const newId = () => (globalThis.crypto?.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2))
 export function savePlan({ name, note, type = 'expense', estimate }) {
   const plans = loadPlans()
@@ -51,6 +52,32 @@ export function savePlan({ name, note, type = 'expense', estimate }) {
   sync('plan', plan)
   return plan
 }
+
+export function updatePlan(id, patch) {
+  let updated = null
+  const plans = loadPlans().map((p) => (p.id === id ? (updated = { ...p, ...patch, updatedAt: new Date().toISOString() }) : p))
+  if (!updated) return null
+  write(KEYS.plans, plans)
+  sync('plan', updated)
+  return updated
+}
+
+export function duplicatePlan(id) {
+  const p = getPlan(id)
+  if (!p) return null
+  return savePlan({ name: (p.name + ' (copy)').slice(0, 60), note: p.note, type: p.type, estimate: structuredClone(p.estimate) })
+}
+
+export function deletePlan(id) {
+  write(KEYS.plans, loadPlans().filter((p) => p.id !== id))
+  if (getActivePlan()?.id === id) clearActivePlan()
+  sync('planDelete', id)
+}
+
+// The plan that was loaded with "Use this plan" (this device only), so Results can offer "Update".
+export const getActivePlan = () => { const a = read(KEYS.activePlan, null); return a && getPlan(a.id) ? a : null }
+export const setActivePlan = (id, type) => write(KEYS.activePlan, { id, type })
+export function clearActivePlan() { try { window.localStorage.removeItem(KEYS.activePlan) } catch { /* ignore */ } }
 
 // ---------- Comparison ----------
 const COMPARE_KEY = KEYS.comparison

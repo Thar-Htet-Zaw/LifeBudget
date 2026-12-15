@@ -9,6 +9,8 @@ import Results from './pages/Results.jsx'
 import Comparison from './pages/Comparison.jsx'
 import ComparisonResults from './pages/ComparisonResults.jsx'
 import Settings from './pages/Settings.jsx'
+import SavedPlans from './pages/SavedPlans.jsx'
+import PlanView from './pages/PlanView.jsx'
 import Placeholder from './pages/Placeholder.jsx'
 import Login from './pages/auth/Login.jsx'
 import Signup from './pages/auth/Signup.jsx'
@@ -29,7 +31,8 @@ function AppPages() {
         <Route path="/comparison" element={<Comparison />} />
         <Route path="/comparison/results" element={<ComparisonResults />} />
         <Route path="/simulation" element={<Placeholder title="Simulation" note="Coming soon." />} />
-        <Route path="/plans" element={<Placeholder title="Saved Plans" note="Coming soon. Plans you save are already stored." />} />
+        <Route path="/plans" element={<SavedPlans />} />
+        <Route path="/plans/view" element={<PlanView />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="*" element={<Placeholder title="Page not found" />} />
       </Routes>

@@ -16,7 +16,7 @@ npm run build    # production build in dist/
 
 See **[docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md)**. Without it, the app runs in local mode (no accounts).
 
-## What works now (v0.4)
+## What works now (v0.5)
 
 - **Expense Calculator** (`/calculator`), 4 steps:
   1. Accommodation & Utilities: single rent or min–max range, any number of people sharing,
@@ -42,6 +42,10 @@ See **[docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md)**. Without it, the app ru
   - A guest who signs up is asked once whether to import this browser's data.
   - Accommodations shared in Comparison feed the community autofill (anonymous).
   - Local mode (`VITE_LOCAL_MODE=true` or no Supabase keys): accounts are hidden.
+- **Saved Plans** (`/plans`): search, type tabs (All / Expense / Comparisons), quick summary and recent plans,
+  ⋯ menu with Open, Rename, Duplicate, Delete (with confirmation). Works for guests (this browser) and accounts (synced).
+  - **Plan view** (`/plans/view?id=…`): read-only results, then *Use this plan* loads it into the calculator or comparison
+    (asks before replacing current work). Results then offer *Update "plan"* or *Save as new plan*.
 - **Home** shows the latest estimate.
 - Everything is saved in the browser (local mode). Supabase accounts come next.
 
@@ -61,6 +65,8 @@ See **[docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md)**. Without it, the app ru
 | `src/auth/AuthProvider.jsx` | Who is logged in; what happens on login, import and logout |
 | `src/pages/auth/*` | Log in, Sign up, Forgot / Reset password |
 | `src/pages/Settings.jsx` | Profile and Delete Account |
+| `src/pages/SavedPlans.jsx`, `src/pages/PlanView.jsx`, `src/pages/plans/*` | Saved Plans list, single plan view, plan actions |
+| `src/lib/plans.js` | Plan summaries for cards |
 | `supabase/schema.sql` | Database tables, security rules, community search, account purge job |
 | `src/pages/Calculator.jsx` | Wizard: steps, navigation, error handling |
 | `src/pages/calculator/*` | One file per step + the right-hand summary panel |

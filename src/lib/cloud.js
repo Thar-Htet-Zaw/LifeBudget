@@ -45,6 +45,11 @@ async function pushPlan(userId, plan) {
   if (error) throw error
 }
 
+async function removePlan(userId, id) {
+  const { error } = await supabase.from('plans').delete().eq('id', id).eq('user_id', userId)
+  if (error) throw error
+}
+
 // Copy a guest's browser data into the account (the "Import" choice).
 export async function importLocal(userId) {
   const s = snapshot()
@@ -68,6 +73,7 @@ export async function flushPending(userId) {
   if (p.estimate && s.estimate) await pushEstimate(userId, s.estimate)
   if (p.comparison && s.comparison) await pushComparison(userId, s.comparison)
   if (p.plans) for (const plan of s.plans) await pushPlan(userId, plan)
+  for (const id of p.deletedPlans || []) await removePlan(userId, id)
   writePending({})
 }
 export const clearPending = () => writePending({})
@@ -87,6 +93,14 @@ export function startSync(userId, onStatus = () => {}) {
   const sendNow = (kind) => { clearTimeout(timers[kind]); delete timers[kind]; run(kind, () => pushers[kind](userId, latest[kind])) }
   setSyncer((kind, payload) => {
     if (kind === 'plan') { markPending('plans', true); return run('plans', () => pushPlan(userId, payload)) }
+    if (kind === 'planDelete') {
+      // Remember the deletion until the server confirms it, so it is not lost on reload.
+      const p = readPending(); writePending({ ...p, deletedPlans: [...new Set([...(p.deletedPlans || []), payload])] })
+      onStatus('saving')
+      return removePlan(userId, payload).then(() => {
+        const q = readPending(); writePending({ ...q, deletedPlans: (q.deletedPlans || []).filter((x) => x !== payload) }); onStatus('saved')
+      }, () => onStatus('error'))
+    }
     markPending(kind, true)
     latest[kind] = payload
     clearTimeout(timers[kind])

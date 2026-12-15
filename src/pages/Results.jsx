@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { loadEstimate, saveEstimate, savePlan } from '../lib/storage.js'
+import { loadEstimate, saveEstimate, savePlan, getActivePlan, getPlan, updatePlan, setActivePlan } from '../lib/storage.js'
 import { analyze, isComplete, budgetStatus } from '../lib/calc.js'
 import { CATEGORIES, PERIODS } from '../lib/categories.js'
 import { formatBaht } from '../lib/format.js'
@@ -15,6 +15,7 @@ export default function Results() {
   const [budgetText, setBudgetText] = useState(est.budget)
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(null)
+  const [active, setActive] = useState(() => { const a = getActivePlan(); return a?.type === 'expense' ? getPlan(a.id) : null })
   const closeDialog = useCallback(() => setSaving(false), [])
 
   if (!isComplete(est)) {
@@ -111,7 +112,7 @@ export default function Results() {
         </div>
       </section>
 
-      {saved && <Note kind="ok">Saved “{saved.name}”. <Link to="/plans" className="link-button">Open Saved Plans</Link></Note>}
+      {saved && <Note kind="ok">{saved.updated ? 'Updated' : 'Saved'} “{saved.name}”. <Link to="/plans" className="link-button">Open Saved Plans</Link></Note>}
 
       <section className="card next-steps">
         <div className="grow">
@@ -122,12 +123,21 @@ export default function Results() {
           <Link to="/calculator?step=3" className="btn btn-ghost"><ArrowLeftIcon size={18} /> Edit Answers</Link>
           <Link to="/comparison" className="btn btn-ghost"><CompareIcon size={18} /> Compare</Link>
           <Link to="/simulation" className="btn btn-ghost"><SlidersIcon size={18} /> Run Simulation</Link>
-          <button type="button" className="btn btn-primary" onClick={() => setSaving(true)}><SaveIcon size={18} /> Save as Plan</button>
+          {active ? (
+            <>
+              <button type="button" className="btn btn-ghost" onClick={() => setSaving(true)}><SaveIcon size={18} /> Save as new plan</button>
+              <button type="button" className="btn btn-primary" onClick={() => { const p = updatePlan(active.id, { estimate: est }); setActive(p); setSaved({ ...p, updated: true }) }}>
+                <SaveIcon size={18} /> Update “{active.name.length > 24 ? active.name.slice(0, 22) + '…' : active.name}”
+              </button>
+            </>
+          ) : (
+            <button type="button" className="btn btn-primary" onClick={() => setSaving(true)}><SaveIcon size={18} /> Save as Plan</button>
+          )}
         </div>
       </section>
 
       <SavePlanDialog open={saving} defaultName="My living cost plan" onClose={closeDialog}
-        onSave={({ name, note }) => { setSaved(savePlan({ name, note, estimate: est })); setSaving(false) }} />
+        onSave={({ name, note }) => { const p = savePlan({ name, note, estimate: est }); setActivePlan(p.id, 'expense'); setActive(p); setSaved(p); setSaving(false) }} />
     </div>
   )
 }
