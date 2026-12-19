@@ -32,6 +32,7 @@ export default function AuthLayout({ title, subtitle, children }) {
             <div className="note note-info"><p>Accounts are not set up in this version of LifeBudget, so everything is saved in this browser. <Link to="/" className="link-button">Go to the app</Link></p></div>
           )}
         </div>
+        <p className="auth-legal"><Link to="/privacy">Privacy Policy</Link> · <Link to="/terms">Terms of Use</Link></p>
       </main>
     </div>
   )

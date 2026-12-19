@@ -51,6 +51,7 @@ See **[docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md)**. Without it, the app ru
   hot-season electricity (extra kWh in Mar–May × your rate ÷ people sharing) and extra costs (monthly or one-time in a chosen year).
   Tabs: Scenarios, Results (per-year chart and table), Comparison (by category). Save as a Simulation plan.
 - **Show values** switch beside every chart (donuts, projection, cost per year, comparison range): prints the exact amounts on the chart — short (฿141.2K) on phones, full (฿141,192) on larger screens. Each chart has its own switch (e.g. the Home pie and Home bars are separate, and Home and Results are separate), each remembered on this device.
+- **Privacy Policy** (`/privacy`) and **Terms of Use** (`/terms`), linked from the footer of every page, the sign-up page and the log-in page. Set `VITE_CONTACT_EMAIL` in Vercel to show a contact email (otherwise they point to GitHub issues).
 - **Home** shows the latest estimate.
 - Everything is saved in the browser (local mode). Supabase accounts come next.
 
@@ -73,6 +74,7 @@ See **[docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md)**. Without it, the app ru
 | `src/pages/SavedPlans.jsx`, `src/pages/PlanView.jsx`, `src/pages/plans/*` | Saved Plans list, single plan view, plan actions |
 | `src/lib/plans.js` | Plan summaries for cards |
 | `src/lib/chartValues.js`, `src/components/ShowValuesToggle.jsx` | "Show values" setting, chart heading with the switch, value formatting |
+| `src/pages/legal/*`, `src/components/SiteFooter.jsx` | Privacy Policy, Terms of Use and the footer that links to them |
 | `src/lib/simulate.js` | Simulation calculations and validation (tested in `tests/simulate.test.js`) |
 | `src/pages/Simulation.jsx`, `src/components/YearChart.jsx` | Simulation page and per-year chart |
 | `supabase/schema.sql` | Database tables, security rules, community search, account purge job |
