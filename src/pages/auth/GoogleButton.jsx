@@ -3,8 +3,11 @@ import { supabase } from '../../lib/supabase.js'
 import { authMessage } from '../../auth/AuthProvider.jsx'
 
 // "Continue with Google": Supabase sends the user to Google and back to the site.
-// Only shown when VITE_GOOGLE_AUTH is "true" (set it after Google is enabled in Supabase).
-export const googleEnabled = import.meta.env.VITE_GOOGLE_AUTH === 'true'
+// Google sign-in is turned OFF for now (the team decided on email + guest only).
+// To bring it back: set GOOGLE_SIGN_IN to true here, keep VITE_GOOGLE_AUTH=true in Vercel,
+// and publish the Google consent screen (needs a privacy policy page). See docs/SUPABASE_SETUP.md.
+const GOOGLE_SIGN_IN = false
+export const googleEnabled = GOOGLE_SIGN_IN && import.meta.env.VITE_GOOGLE_AUTH === 'true'
 
 export default function GoogleButton({ label = 'Continue with Google', onError }) {
   const [busy, setBusy] = useState(false)

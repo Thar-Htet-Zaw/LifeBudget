@@ -1,6 +1,5 @@
 import Sidebar from './Sidebar.jsx'
 import TopBar from './TopBar.jsx'
-import SiteFooter from './SiteFooter.jsx'
 
 // The frame shared by every page: top bar + sidebar + page content.
 export default function Layout({ children }) {
@@ -9,7 +8,7 @@ export default function Layout({ children }) {
       <TopBar />
       <div className="app-body">
         <Sidebar />
-        <main className="main">{children}<SiteFooter /></main>
+        <main className="main">{children}</main>
       </div>
     </div>
   )

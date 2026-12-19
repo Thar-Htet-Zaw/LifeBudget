@@ -58,7 +58,15 @@ export default function Signup() {
           hint="At least 8 characters, with a number." autoComplete="new-password" />
         <AuthField label="Confirm password" type="password" value={form.confirm} onChange={set('confirm')} error={errors.confirm} autoComplete="new-password" />
         <button type="submit" className="btn btn-primary full" disabled={busy}>{busy ? 'Creating account…' : 'Create account'}</button>
-        <p className="auth-consent">By creating an account you agree to the <Link to="/terms">Terms of Use</Link> and <Link to="/privacy">Privacy Policy</Link>.</p>
+        <details className="about-data">
+          <summary>About your data</summary>
+          <p>
+            With an account, LifeBudget saves your name, email, profile and the estimates and plans you create, so you can
+            open them on any device. Your password is stored encrypted and nobody on the team can see it. If you choose to
+            share a place in Comparison, other students only see combined numbers, never your name. We don’t sell your
+            data or show ads. You can delete your account any time in Settings.
+          </p>
+        </details>
         <p className="auth-switch">Already have an account? <Link to="/login" className="link-button">Log in</Link></p>
       </form>
     </AuthLayout>

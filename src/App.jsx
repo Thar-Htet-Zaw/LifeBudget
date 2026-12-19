@@ -17,8 +17,6 @@ import Login from './pages/auth/Login.jsx'
 import Signup from './pages/auth/Signup.jsx'
 import ForgotPassword from './pages/auth/ForgotPassword.jsx'
 import ResetPassword from './pages/auth/ResetPassword.jsx'
-import Privacy from './pages/legal/Privacy.jsx'
-import Terms from './pages/legal/Terms.jsx'
 
 function AppPages() {
   const { user, profile, dataVersion, loading, needsImport } = useAuth()
@@ -37,8 +35,6 @@ function AppPages() {
         <Route path="/plans" element={<SavedPlans />} />
         <Route path="/plans/view" element={<PlanView />} />
         <Route path="/settings" element={<Settings />} />
-        <Route path="/privacy" element={<Privacy />} />
-        <Route path="/terms" element={<Terms />} />
         <Route path="*" element={<Placeholder title="Page not found" />} />
       </Routes>
       <ImportDialog />

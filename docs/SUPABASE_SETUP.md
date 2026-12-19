@@ -41,7 +41,10 @@ Until these steps are done the app runs in **local mode**: no accounts, data sta
 - Free projects pause after about a week with no activity; open the Supabase dashboard and click **Restore** if that happens.
 - To switch accounts off again, set `VITE_LOCAL_MODE=true` on Vercel and redeploy.
 
-## 5. Google sign-in (optional)
+## 5. Google sign-in (optional — currently turned off)
+
+Google sign-in is turned off in the code (`GOOGLE_SIGN_IN = false` in `src/pages/auth/GoogleButton.jsx`). To use it again, set that to `true` and follow the steps below. Letting everyone (not just test users) sign in also needs a privacy policy page so the Google consent screen can be published.
+
 1. **Supabase → Authentication → Sign In / Providers → Google**: open it and copy the **Callback URL**
    (looks like `https://<project-id>.supabase.co/auth/v1/callback`). Leave this tab open.
 2. Go to https://console.cloud.google.com → sign in → top bar project picker → **New project** → name `LifeBudget` → Create.
