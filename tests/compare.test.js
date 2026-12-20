@@ -73,3 +73,22 @@ test('community search and autofill', () => {
 test('letters', () => {
   assert.equal(letterFor(0), 'A'); assert.equal(letterFor(25), 'Z'); assert.equal(letterFor(26), '27')
 })
+
+test('shouldShare: own numbers yes, untouched autofill no, changed autofill yes', async () => {
+  const { shouldShare } = await import('../src/lib/compare.js')
+  const entry = { name: 'Lanna Dorm', location: 'Gate 1', entries: 4, rentMin: 3000, rentMax: 4000, people: 2,
+    elecRate: 8, elecUsageMin: 80, elecUsageMax: 120, waterRate: 18, waterUsageMin: 3, waterUsageMax: 6, sample: false }
+  const typed = { ...emptyPlace(false), name: 'My Place', rentMin: '3500', rentMax: '3500', people: '1' }
+  assert.equal(shouldShare(typed), true)
+  assert.equal(shouldShare({ ...typed, share: false }), false)
+  const auto = applyCommunity(emptyPlace(false), entry)
+  assert.equal(shouldShare(auto), false)
+  assert.equal(shouldShare({ ...auto, rentMax: '4500' }), true)
+  assert.equal(shouldShare({ ...auto, elec: { ...auto.elec, rate: '7' } }), true)
+  assert.equal(shouldShare({ ...auto, rentMin: '3000.0' }), false) // same number
+  assert.equal(shouldShare({ ...auto, location: 'Gate 2' }), false) // only location changed
+  const sample = applyCommunity(emptyPlace(false), { ...entry, sample: true })
+  assert.equal(shouldShare(sample), false)
+  assert.equal(shouldShare({ ...sample, rentMin: '2800' }), true)
+  assert.equal(shouldShare({ ...auto, autofillBase: undefined }), false) // old saved autofill
+})

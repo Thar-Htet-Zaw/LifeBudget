@@ -48,7 +48,30 @@ export function applyCommunity(place, entry) {
     water: { rate: str(entry.waterRate), usageMin: str(entry.waterUsageMin), usageMax: str(entry.waterUsageMax) },
     autofilledFrom: entry.entries,
     autofilledSample: Boolean(entry.sample),
+    autofillBase: autofillValues(entry),
   }
+}
+
+// The numbers that get shared, as plain strings, so we can tell if the user changed any.
+function sharedValues(p) {
+  return [p.rentMin, p.rentMax, p.people, p.elec?.rate, p.elec?.usageMin, p.elec?.usageMax,
+    p.water?.rate, p.water?.usageMin, p.water?.usageMax].map((v) => String(v ?? '').trim())
+}
+function autofillValues(entry) {
+  return sharedValues({ rentMin: entry.rentMin, rentMax: entry.rentMax, people: entry.people,
+    elec: { rate: str(entry.elecRate), usageMin: str(entry.elecUsageMin), usageMax: str(entry.elecUsageMax) },
+    water: { rate: str(entry.waterRate), usageMin: str(entry.waterUsageMin), usageMax: str(entry.waterUsageMax) } })
+}
+
+// Share a place only if it holds the user's own numbers: typed in themselves, or
+// autofilled and then changed. Autofilled values left as they are would just copy
+// the typical values (or sample data) back into the community list.
+export function shouldShare(place) {
+  if (!place.share || !place.name?.trim()) return false
+  if (!place.autofilledFrom) return true
+  if (!Array.isArray(place.autofillBase)) return false // autofilled before this check existed
+  const now = sharedValues(place)
+  return now.some((v, i) => Number(v) !== Number(place.autofillBase[i]) || (v === '') !== (place.autofillBase[i] === ''))
 }
 
 const range = (min, max) => ({ min, max, typ: (min + max) / 2 })

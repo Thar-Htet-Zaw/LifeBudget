@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import PlaceEditor from './comparison/PlaceEditor.jsx'
 import ComparisonSteps from './comparison/ComparisonSteps.jsx'
-import { emptyPlace, placeCost, validatePlace, letterFor } from '../lib/compare.js'
+import { emptyPlace, placeCost, validatePlace, letterFor, shouldShare } from '../lib/compare.js'
 import { loadComparison, saveComparison } from '../lib/storage.js'
 import { myEstimates } from '../lib/estimates.js'
 import { shareCommunityPlace } from '../lib/cloud.js'
@@ -61,8 +61,8 @@ export default function Comparison() {
               return (
                 <PlaceEditor key={p.id} place={p} index={i} estimates={estimates} onChange={update}
                   onDone={() => {
-                    // Share anonymously when logged in and the place was not just copied from community data unchanged.
-                    if (user && p.share && !p.autofilledSample) shareCommunityPlace(p).catch(() => {})
+                    // Share anonymously when logged in and the place holds the user's own numbers.
+                    if (user && shouldShare(p)) shareCommunityPlace(p).catch(() => {})
                     edit(null)
                   }} onRemove={() => setConfirmRemove(p.id)} canRemove={places.length > 1 || p.name !== ''} />
               )
@@ -109,7 +109,7 @@ export default function Comparison() {
           <section className="card">
             <h2><DatabaseIcon size={18} /> How autofill works</h2>
             <p className="tip">Type a name and LifeBudget suggests places other students entered, then fills in typical rent, sharing and utility rates.</p>
-            <p className="muted small" style={{ marginTop: 8 }}>Only anonymous numbers are shared, never who entered them. The list is sample data until accounts are added.</p>
+            <p className="muted small" style={{ marginTop: 8 }}>When you’re logged in, the places you enter are shared as anonymous numbers, never with your name. Suggestions use real entries once a place has them, and example data until then.</p>
           </section>
           <section className="card">
             <h2>Your estimate</h2>

@@ -71,7 +71,7 @@ export default function PlaceEditor({ place, index, estimates, onChange, onDone,
       </div>
 
       <NameAutocomplete value={place.name} error={errors.name}
-        onChange={(name) => set({ name, autofilledFrom: null, autofilledSample: false })}
+        onChange={(name) => set({ name, autofilledFrom: null, autofilledSample: false, autofillBase: null })}
         onPick={(entry) => onChange(applyCommunity(place, entry))} />
       {place.autofilledFrom && (
         <Note kind="ok">{place.autofilledSample ? 'Autofilled from example data (not real entries yet). ' : `Autofilled from ${place.autofilledFrom} ${place.autofilledFrom === 1 ? 'user’s entry' : 'users’ entries'} (typical values). `}You can change any field.</Note>
