@@ -1,15 +1,34 @@
 import { NumberField, Segmented, Row, Note } from '../../components/forms.jsx'
+import NameAutocomplete from '../comparison/NameAutocomplete.jsx'
+import { applyCommunityToAccommodation } from '../../lib/compare.js'
+import { useAuth } from '../../auth/AuthProvider.jsx'
 import { DropIcon, ZapIcon, UsersIcon } from '../../components/icons.jsx'
 import { utilities, peopleCount } from '../../lib/calc.js'
 import { formatBaht } from '../../lib/format.js'
 
-export default function AccommodationStep({ data, set, errors }) {
+export default function AccommodationStep({ data, set, patch, errors }) {
+  const { user } = useAuth()
   const util = utilities(data)
   const people = peopleCount(data)
   const hasUtil = util.room > 0
+  const n = data.autofilledFrom
 
   return (
     <>
+      <NameAutocomplete label="Accommodation name (optional)" value={data.name || ''}
+        hint="Type to see places other students entered. Leave blank if you haven’t chosen one yet."
+        onChange={(name) => patch({ name, autofilledFrom: null, autofilledSample: false, autofillBase: null })}
+        onPick={(entry) => patch(applyCommunityToAccommodation(data, entry))} />
+      {n && (
+        <Note kind="ok">{data.autofilledSample ? 'Filled from example data (not real entries yet). ' : `Filled with typical values from ${n} ${n === 1 ? 'student’s entry' : 'students’ entries'}. `}Change anything that’s different for you.</Note>
+      )}
+      {user && (data.name || '').trim() && (
+        <label className="checkbox">
+          <input type="checkbox" checked={data.share !== false} onChange={(e) => set('share', e.target.checked)} />
+          <span>Share this place anonymously when I save this plan <span className="muted small">(only the numbers, never who entered them)</span></span>
+        </label>
+      )}
+
       <Segmented label="Rent Type" value={data.rentType} onChange={(v) => set('rentType', v)}
         options={[{ value: 'single', label: 'Single Value' }, { value: 'range', label: 'Min - Max Range' }]} />
       <Row>

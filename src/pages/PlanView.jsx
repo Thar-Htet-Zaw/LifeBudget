@@ -52,7 +52,7 @@ function ComparisonView({ places, estimates }) {
           <li key={r.place.id} className={i === 0 ? 'best' : ''}>
             <span className="rank-pos">#{i + 1}</span>
             <span className="letter sm" data-i={r.index % 6}>{letterFor(r.index)}</span>
-            <span className="grow"><strong>{r.place.name}</strong><span className="muted small">{r.place.location}</span></span>
+            <span className="grow"><strong>{r.place.name}</strong><span className="muted small">{r.cost.people} {r.cost.people > 1 ? 'people' : 'person'} sharing</span></span>
             <span className="total"><strong>{formatBaht(r.cost.total.typ)}</strong><span className="muted small">{formatBaht(r.cost.total.min)} – {formatBaht(r.cost.total.max).slice(1)}</span></span>
           </li>
         ))}

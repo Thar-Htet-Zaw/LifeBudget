@@ -123,7 +123,7 @@ export default function ComparisonResults() {
               <span role="cell" className="rank-name">
                 <span className="rank-pos">#{pos + 1}</span>
                 <span className="letter sm" data-i={r.index % 6}>{letterFor(r.index)}</span>
-                <span><strong>{r.place.name}</strong><span className="muted small">{r.place.location ? r.place.location + ' · ' : ''}{r.cost.people} {r.cost.people > 1 ? 'people' : 'person'}</span></span>
+                <span><strong>{r.place.name}</strong><span className="muted small">{r.cost.people} {r.cost.people > 1 ? 'people' : 'person'}</span></span>
               </span>
               {PART_KEYS.map((k, j) => (
                 <span key={k} role="cell" className="num part" data-label={COLS[j]}>{formatBaht(r.cost.parts[k][basis] * m)}</span>

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import PlaceEditor from './comparison/PlaceEditor.jsx'
 import ComparisonSteps from './comparison/ComparisonSteps.jsx'
-import { emptyPlace, placeCost, validatePlace, letterFor, shouldShare } from '../lib/compare.js'
+import { emptyPlace, placeCost, validatePlace, letterFor, shouldShare, rentRange } from '../lib/compare.js'
 import { loadComparison, saveComparison } from '../lib/storage.js'
 import { myEstimates } from '../lib/estimates.js'
 import { shareCommunityPlace } from '../lib/cloud.js'
@@ -15,6 +15,12 @@ function startState(hasEstimate) {
   if (saved.places.length) return saved
   const first = emptyPlace(hasEstimate)
   return { places: [first], editingId: first.id }
+}
+
+// "฿6,000" or "฿5,000 – 7,000"
+function rentText(p) {
+  const [lo, hi] = rentRange(p).map((v) => Number(String(v).replace(/,/g, '')))
+  return lo === hi ? formatBaht(lo) : `${formatBaht(lo)} – ${formatBaht(hi).slice(1)}`
 }
 
 export default function Comparison() {
@@ -77,7 +83,7 @@ export default function Comparison() {
                   <strong>{p.name || 'Unnamed accommodation'}</strong>
                   <span className="muted small">
                     {ok
-                      ? `${p.location ? p.location + ' · ' : ''}Rent ${formatBaht(Number(String(p.rentMin).replace(/,/g, '')))} – ${formatBaht(Number(String(p.rentMax).replace(/,/g, ''))).slice(1)} · ${c.people} ${c.people > 1 ? 'people' : 'person'} sharing`
+                      ? `Rent ${rentText(p)} · ${c.people} ${c.people > 1 ? 'people' : 'person'} sharing`
                       : 'Some details are missing. Edit to finish.'}
                   </span>
                 </div>

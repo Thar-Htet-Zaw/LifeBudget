@@ -4,7 +4,7 @@ import { emptyPlace, applyCommunity, placeCost, validatePlace, rankPlaces, lette
 import { searchCommunity } from '../src/lib/communityData.js'
 
 function place(over = {}) {
-  return { ...emptyPlace(), name: 'X', rentMin: '8000', rentMax: '9000', people: '2',
+  return { ...emptyPlace(), name: 'X', rentType: 'range', rentMin: '8000', rentMax: '9000', people: '2',
     food: { mode: 'custom', min: '3500', max: '4500' }, transport: { mode: 'custom', min: '800', max: '1300' }, ...over }
 }
 
@@ -86,9 +86,57 @@ test('shouldShare: own numbers yes, untouched autofill no, changed autofill yes'
   assert.equal(shouldShare({ ...auto, rentMax: '4500' }), true)
   assert.equal(shouldShare({ ...auto, elec: { ...auto.elec, rate: '7' } }), true)
   assert.equal(shouldShare({ ...auto, rentMin: '3000.0' }), false) // same number
-  assert.equal(shouldShare({ ...auto, location: 'Gate 2' }), false) // only location changed
   const sample = applyCommunity(emptyPlace(false), { ...entry, sample: true })
   assert.equal(shouldShare(sample), false)
   assert.equal(shouldShare({ ...sample, rentMin: '2800' }), true)
   assert.equal(shouldShare({ ...auto, autofillBase: undefined }), false) // old saved autofill
+})
+
+test('single rent value works like a fixed range', async () => {
+  const { rentRange } = await import('../src/lib/compare.js')
+  const p = { ...emptyPlace(), name: 'S', rentType: 'single', rent: '6000', people: '2', food: { mode: 'custom', min: '0', max: '0' }, transport: { mode: 'custom', min: '0', max: '0' } }
+  assert.deepEqual(rentRange(p), ['6000', '6000'])
+  assert.deepEqual(placeCost(p).parts.rent, { min: 3000, typ: 3000, max: 3000 })
+  assert.equal(validatePlace({ ...p, rent: '' }).rent, 'Please enter the monthly rent.')
+  assert.equal(validatePlace(p).rent, undefined)
+  assert.equal(emptyPlace().rentType, 'single')
+})
+
+test('fill from estimate copies the whole accommodation', async () => {
+  const { placeFromEstimate } = await import('../src/lib/compare.js')
+  const { emptyEstimate } = await import('../src/lib/calc.js')
+  const est = emptyEstimate()
+  Object.assign(est.accommodation, { name: 'Lanna Dorm', rentType: 'single', rent: '6000', people: '2', elecRate: '8', elecUsage: '120', waterRate: '18', waterUsage: '5' })
+  const p = placeFromEstimate(emptyPlace(), est)
+  assert.equal(p.name, 'Lanna Dorm'); assert.equal(p.rent, '6000'); assert.equal(p.people, '2')
+  assert.deepEqual(p.elec, { rate: '8', usageMin: '120', usageMax: '120' })
+  assert.deepEqual(p.water, { rate: '18', usageMin: '5', usageMax: '5' })
+  assert.equal(p.food.mode, 'estimate'); assert.equal(p.transport.mode, 'estimate')
+  const unnamed = placeFromEstimate({ ...emptyPlace(), name: 'Typed' }, emptyEstimate())
+  assert.equal(unnamed.name, 'Typed')
+})
+
+test('calculator suggestion fills accommodation; shared only after a change', async () => {
+  const { applyCommunityToAccommodation, placeFromAccommodation, shouldShare } = await import('../src/lib/compare.js')
+  const { emptyEstimate } = await import('../src/lib/calc.js')
+  const acc = applyCommunityToAccommodation(emptyEstimate().accommodation, { name: 'Lanna Dorm', entries: 3, rentMin: 3000, rentMax: 4000, people: 2,
+    elecRate: 8, elecUsageMin: 80, elecUsageMax: 120, waterRate: 18, waterUsageMin: 4, waterUsageMax: 6, sample: false })
+  assert.equal(acc.rentType, 'range'); assert.equal(acc.rentMin, '3000'); assert.equal(acc.elecUsage, '100'); assert.equal(acc.waterUsage, '5')
+  assert.equal(shouldShare(placeFromAccommodation(acc)), false)
+  assert.equal(shouldShare(placeFromAccommodation({ ...acc, elecUsage: '140' })), true)
+  assert.equal(shouldShare(placeFromAccommodation({ ...acc, share: false, elecUsage: '140' })), false)
+  const own = { ...emptyEstimate().accommodation, name: 'Mine', rent: '5000' }
+  assert.equal(shouldShare(placeFromAccommodation(own)), true)
+  assert.equal(shouldShare(placeFromAccommodation({ ...own, name: '' })), false)
+})
+
+test('fill from estimate: changed suggestion counts as own numbers', async () => {
+  const { placeFromEstimate, applyCommunityToAccommodation } = await import('../src/lib/compare.js')
+  const { emptyEstimate } = await import('../src/lib/calc.js')
+  const est = emptyEstimate()
+  est.accommodation = applyCommunityToAccommodation(est.accommodation, { name: 'Lanna Dorm', entries: 18, rentMin: 4500, rentMax: 6000, people: 2,
+    elecRate: 8, elecUsageMin: 220, elecUsageMax: 280, waterRate: 18, waterUsageMin: 10, waterUsageMax: 14, sample: true })
+  assert.equal(placeFromEstimate(emptyPlace(), est).autofilledFrom, 18) // untouched: still "typical values"
+  est.accommodation.elecUsage = '300'
+  assert.equal(placeFromEstimate(emptyPlace(), est).autofilledFrom, null) // changed: user's own
 })

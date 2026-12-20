@@ -10,11 +10,16 @@ import SavePlanDialog from '../components/SavePlanDialog.jsx'
 import { WalletIcon, CalendarIcon, CheckIcon, AlertIcon, ArrowLeftIcon, CompareIcon, SlidersIcon, SaveIcon } from '../components/icons.jsx'
 import { Note } from '../components/forms.jsx'
 import { ChartHead } from '../components/ShowValuesToggle.jsx'
+import { shareEstimatePlace } from '../lib/cloud.js'
+import { useAuth } from '../auth/AuthProvider.jsx'
 
 export default function Results() {
   const [est, setEst] = useState(loadEstimate)
   const [budgetText, setBudgetText] = useState(est.budget)
   const [saving, setSaving] = useState(false)
+  const { user } = useAuth()
+  // Logged-in users: also add the named accommodation to community suggestions.
+  const share = () => { if (user) shareEstimatePlace(est) }
   const [saved, setSaved] = useState(null)
   const [active, setActive] = useState(() => { const a = getActivePlan(); return a?.type === 'expense' ? getPlan(a.id) : null })
   const closeDialog = useCallback(() => setSaving(false), [])
@@ -127,7 +132,7 @@ export default function Results() {
           {active ? (
             <>
               <button type="button" className="btn btn-ghost" onClick={() => setSaving(true)}><SaveIcon size={18} /> Save as new plan</button>
-              <button type="button" className="btn btn-primary" onClick={() => { const p = updatePlan(active.id, { estimate: est }); setActive(p); setSaved({ ...p, updated: true }) }}>
+              <button type="button" className="btn btn-primary" onClick={() => { const p = updatePlan(active.id, { estimate: est }); share(); setActive(p); setSaved({ ...p, updated: true }) }}>
                 <SaveIcon size={18} /> Update “{active.name.length > 24 ? active.name.slice(0, 22) + '…' : active.name}”
               </button>
             </>
@@ -137,8 +142,8 @@ export default function Results() {
         </div>
       </section>
 
-      <SavePlanDialog open={saving} defaultName="My living cost plan" onClose={closeDialog}
-        onSave={({ name, note }) => { const p = savePlan({ name, note, estimate: est }); setActivePlan(p.id, 'expense'); setActive(p); setSaved(p); setSaving(false) }} />
+      <SavePlanDialog open={saving} defaultName={est.accommodation.name?.trim() ? `${est.accommodation.name.trim()} plan` : 'My living cost plan'} onClose={closeDialog}
+        onSave={({ name, note }) => { const p = savePlan({ name, note, estimate: est }); share(); setActivePlan(p.id, 'expense'); setActive(p); setSaved(p); setSaving(false) }} />
     </div>
   )
 }

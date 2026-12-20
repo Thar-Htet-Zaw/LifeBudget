@@ -1,6 +1,7 @@
 // Everything that talks to Supabase (except sign-in itself, see auth/AuthProvider.jsx).
 import { supabase } from './supabase.js'
 import { setSyncer, replaceLocal, snapshot } from './storage.js'
+import { rentRange, placeFromAccommodation, shouldShare } from './compare.js'
 
 // ---------- Profile ----------
 export async function loadProfile(userId) {
@@ -116,14 +117,23 @@ const num = (v) => { const x = Number(String(v ?? '').replace(/,/g, '')); return
 
 // Share a finished accommodation anonymously (one entry per user per place name).
 export async function shareCommunityPlace(place) {
+  const [rentMin, rentMax] = rentRange(place)
   const row = {
-    name: place.name.trim(), location: place.location.trim(),
-    rent_min: num(place.rentMin), rent_max: num(place.rentMax), people: Math.max(1, Math.floor(num(place.people) || 1)),
+    name: place.name.trim(),
+    rent_min: num(rentMin), rent_max: num(rentMax), people: Math.max(1, Math.floor(num(place.people) || 1)),
     elec_rate: num(place.elec.rate), elec_usage_min: num(place.elec.usageMin), elec_usage_max: num(place.elec.usageMax),
     water_rate: num(place.water.rate), water_usage_min: num(place.water.usageMin), water_usage_max: num(place.water.usageMax),
   }
   const { error } = await supabase.from('community_places').upsert(row, { onConflict: 'contributor,name' })
   if (error) throw error
+}
+
+// Expense Calculator plans: share the named accommodation (if the user allowed it
+// and it holds their own numbers). Never blocks saving.
+export function shareEstimatePlace(est) {
+  const place = placeFromAccommodation(est.accommodation)
+  if (!shouldShare(place)) return
+  shareCommunityPlace(place).catch(() => {})
 }
 
 export async function searchCommunityCloud(q) {

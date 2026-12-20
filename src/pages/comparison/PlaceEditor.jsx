@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { NumberField, TextField, Segmented, Row, Note } from '../../components/forms.jsx'
+import { NumberField, Segmented, Row, Note } from '../../components/forms.jsx'
 import { CheckIcon, DropIcon, ZapIcon, UsersIcon, CalculatorIcon } from '../../components/icons.jsx'
 import NameAutocomplete from './NameAutocomplete.jsx'
-import { applyCommunity, validatePlace, roomUtilities, placeCost, letterFor } from '../../lib/compare.js'
+import { applyCommunity, placeFromEstimate, validatePlace, roomUtilities, placeCost, letterFor } from '../../lib/compare.js'
+import { loadEstimate } from '../../lib/storage.js'
 import { num } from '../../lib/calc.js'
 import { formatBaht } from '../../lib/format.js'
 
@@ -76,13 +77,18 @@ export default function PlaceEditor({ place, index, estimates, onChange, onDone,
       {place.autofilledFrom && (
         <Note kind="ok">{place.autofilledSample ? 'Autofilled from example data (not real entries yet). ' : `Autofilled from ${place.autofilledFrom} ${place.autofilledFrom === 1 ? 'user’s entry' : 'users’ entries'} (typical values). `}You can change any field.</Note>
       )}
+      <Segmented label="Rent type" value={place.rentType === 'single' ? 'single' : 'range'} onChange={(rentType) => set({ rentType })}
+        options={[{ value: 'single', label: 'Single Value' }, { value: 'range', label: 'Min - Max Range' }]} />
       <Row>
-        <TextField label="Location" value={place.location} placeholder="e.g. Near campus, 3 km" onChange={(location) => set({ location })} />
+        {place.rentType === 'single' ? (
+          <NumberField label="Monthly rent (THB)" value={place.rent} onChange={(rent) => set({ rent })} suffix="THB" hint="Full room price before sharing" error={errors.rent} />
+        ) : (
+          <>
+            <NumberField label="Monthly rent – minimum (THB)" value={place.rentMin} onChange={(rentMin) => set({ rentMin })} suffix="THB" error={errors.rentMin} />
+            <NumberField label="Monthly rent – maximum (THB)" value={place.rentMax} onChange={(rentMax) => set({ rentMax })} suffix="THB" error={errors.rentMax} />
+          </>
+        )}
         <NumberField label="Number of people sharing" value={place.people} onChange={(people) => set({ people })} integer suffix={n > 1 ? 'people' : 'person'} error={errors.people} />
-      </Row>
-      <Row>
-        <NumberField label="Monthly rent – minimum (THB)" value={place.rentMin} onChange={(rentMin) => set({ rentMin })} suffix="THB" error={errors.rentMin} />
-        <NumberField label="Monthly rent – maximum (THB)" value={place.rentMax} onChange={(rentMax) => set({ rentMax })} suffix="THB" hint="Same as minimum if the rent is fixed" error={errors.rentMax} />
       </Row>
 
       <hr className="divider" />
@@ -113,7 +119,7 @@ export default function PlaceEditor({ place, index, estimates, onChange, onDone,
       <div className="wizard-nav">
         <button type="button" className="btn btn-ghost" disabled={!hasEstimate}
           title={hasEstimate ? undefined : 'Finish the Expense Calculator first'}
-          onClick={() => set({ food: { ...place.food, mode: 'estimate' }, transport: { ...place.transport, mode: 'estimate' } })}>
+          onClick={() => onChange(placeFromEstimate(place, loadEstimate()))}>
           Fill from my estimate
         </button>
         <span className="grow" />

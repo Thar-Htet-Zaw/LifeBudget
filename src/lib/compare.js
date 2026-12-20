@@ -21,8 +21,9 @@ export function emptyPlace(hasEstimate = false) {
   counter += 1
   return {
     id: Date.now().toString(36) + counter,
-    name: '', location: '',
-    rentMin: '', rentMax: '',
+    name: '',
+    rentType: 'single', // 'single' | 'range' (places saved before this option are treated as range)
+    rent: '', rentMin: '', rentMax: '',
     people: '1',
     food: { mode: hasEstimate ? 'estimate' : 'custom', min: '', max: '' }, // mode: 'estimate' | 'custom'
     transport: { mode: hasEstimate ? 'estimate' : 'custom', min: '', max: '' },
@@ -35,32 +36,91 @@ export function emptyPlace(hasEstimate = false) {
 
 const str = (v) => (v === null || v === undefined ? '' : String(Math.round(Number(v) * 100) / 100))
 
+// Rent as [min, max] strings, whichever way it was entered.
+export function rentRange(p) {
+  return p.rentType === 'single' ? [p.rent, p.rent] : [p.rentMin, p.rentMax]
+}
+
 // Copy a community entry into a place (keeps the user's food/transport choices).
 export function applyCommunity(place, entry) {
-  return {
+  const single = Number(entry.rentMin) === Number(entry.rentMax)
+  const out = {
     ...place,
     name: entry.name,
-    location: entry.location,
-    rentMin: String(entry.rentMin),
-    rentMax: String(entry.rentMax),
+    rentType: single ? 'single' : 'range',
+    rent: single ? String(entry.rentMin) : '',
+    rentMin: single ? '' : String(entry.rentMin),
+    rentMax: single ? '' : String(entry.rentMax),
     people: String(entry.people),
     elec: { rate: str(entry.elecRate), usageMin: str(entry.elecUsageMin), usageMax: str(entry.elecUsageMax) },
     water: { rate: str(entry.waterRate), usageMin: str(entry.waterUsageMin), usageMax: str(entry.waterUsageMax) },
     autofilledFrom: entry.entries,
     autofilledSample: Boolean(entry.sample),
-    autofillBase: autofillValues(entry),
   }
+  out.autofillBase = sharedValues(out)
+  return out
+}
+
+// ---------- Expense Calculator ↔ places ----------
+// The calculator's accommodation step as a place (single usage → min = max).
+export function placeFromAccommodation(acc) {
+  return {
+    name: acc.name || '',
+    rentType: acc.rentType === 'range' ? 'range' : 'single',
+    rent: acc.rent, rentMin: acc.rentMin, rentMax: acc.rentMax,
+    people: acc.people,
+    elec: { rate: acc.elecRate, usageMin: acc.elecUsage, usageMax: acc.elecUsage },
+    water: { rate: acc.waterRate, usageMin: acc.waterUsage, usageMax: acc.waterUsage },
+    share: acc.share !== false,
+    autofilledFrom: acc.autofilledFrom || null,
+    autofilledSample: Boolean(acc.autofilledSample),
+    autofillBase: acc.autofillBase || null,
+  }
+}
+
+// Comparison's "Fill from my estimate": everything from the calculator.
+export function placeFromEstimate(place, est) {
+  const from = placeFromAccommodation(est.accommodation)
+  // If the user changed the suggested numbers in the calculator, they are their own now.
+  if (from.autofilledFrom && shouldShare({ ...from, share: true, name: from.name || 'x' })) {
+    Object.assign(from, { autofilledFrom: null, autofilledSample: false, autofillBase: null })
+  }
+  return {
+    ...place,
+    ...from,
+    name: from.name.trim() || place.name,
+    share: place.share,
+    food: { ...place.food, mode: 'estimate' },
+    transport: { ...place.transport, mode: 'estimate' },
+  }
+}
+
+// Suggestion picked in the calculator: fill rent, sharing and bills (usage = middle of the range).
+export function applyCommunityToAccommodation(acc, entry) {
+  const mid = (a, b) => (a === '' || a == null ? '' : str((Number(a) + Number(b ?? a)) / 2))
+  const single = Number(entry.rentMin) === Number(entry.rentMax)
+  const out = {
+    ...acc,
+    name: entry.name,
+    rentType: single ? 'single' : 'range',
+    rent: single ? String(entry.rentMin) : acc.rent,
+    rentMin: single ? acc.rentMin : String(entry.rentMin),
+    rentMax: single ? acc.rentMax : String(entry.rentMax),
+    people: String(entry.people),
+    elecRate: str(entry.elecRate), elecUsage: mid(entry.elecUsageMin, entry.elecUsageMax),
+    waterRate: str(entry.waterRate), waterUsage: mid(entry.waterUsageMin, entry.waterUsageMax),
+    autofilledFrom: entry.entries,
+    autofilledSample: Boolean(entry.sample),
+  }
+  out.autofillBase = sharedValues(placeFromAccommodation(out))
+  return out
 }
 
 // The numbers that get shared, as plain strings, so we can tell if the user changed any.
 function sharedValues(p) {
-  return [p.rentMin, p.rentMax, p.people, p.elec?.rate, p.elec?.usageMin, p.elec?.usageMax,
+  const [rentMin, rentMax] = rentRange(p)
+  return [rentMin, rentMax, p.people, p.elec?.rate, p.elec?.usageMin, p.elec?.usageMax,
     p.water?.rate, p.water?.usageMin, p.water?.usageMax].map((v) => String(v ?? '').trim())
-}
-function autofillValues(entry) {
-  return sharedValues({ rentMin: entry.rentMin, rentMax: entry.rentMax, people: entry.people,
-    elec: { rate: str(entry.elecRate), usageMin: str(entry.elecUsageMin), usageMax: str(entry.elecUsageMax) },
-    water: { rate: str(entry.waterRate), usageMin: str(entry.waterUsageMin), usageMax: str(entry.waterUsageMax) } })
 }
 
 // Share a place only if it holds the user's own numbers: typed in themselves, or
@@ -101,7 +161,8 @@ const round = (r) => ({ min: Math.round(r.min), typ: Math.round(r.typ), max: Mat
 // estimates: { food, transport } monthly values from the calculator, or nulls.
 export function placeCost(place, estimates = {}) {
   const n = people(place)
-  const rent = round(range(orZero(num(place.rentMin)) / n, orZero(num(place.rentMax)) / n))
+  const [rMin, rMax] = rentRange(place)
+  const rent = round(range(orZero(num(rMin)) / n, orZero(num(rMax)) / n))
   const utilities = round(utilityRange(place).share)
   const food = round(categoryRange(place.food, estimates.food ?? null))
   const transport = round(categoryRange(place.transport, estimates.transport ?? null))
@@ -118,11 +179,17 @@ export function roomUtilities(place) {
 export function validatePlace(place, estimates = {}) {
   const e = {}
   if (!place.name.trim()) e.name = 'Please enter a name for this place.'
-  const lo = num(place.rentMin), hi = num(place.rentMax)
-  if (!isNum(lo)) e.rentMin = 'Please enter the minimum rent.'
-  else if (lo <= 0) e.rentMin = 'Rent must be more than 0.'
-  if (!isNum(hi)) e.rentMax = 'Please enter the maximum rent (same as minimum if fixed).'
-  else if (isNum(lo) && hi < lo) e.rentMax = 'Maximum must be at least the minimum.'
+  if (place.rentType === 'single') {
+    const r = num(place.rent)
+    if (!isNum(r)) e.rent = 'Please enter the monthly rent.'
+    else if (r <= 0) e.rent = 'Rent must be more than 0.'
+  } else {
+    const lo = num(place.rentMin), hi = num(place.rentMax)
+    if (!isNum(lo)) e.rentMin = 'Please enter the minimum rent.'
+    else if (lo <= 0) e.rentMin = 'Rent must be more than 0.'
+    if (!isNum(hi)) e.rentMax = 'Please enter the maximum rent.'
+    else if (isNum(lo) && hi < lo) e.rentMax = 'Maximum must be at least the minimum.'
+  }
   const p = num(place.people)
   if (!isNum(p) || !Number.isInteger(p) || p < 1) e.people = 'Use a whole number, 1 or more.'
   for (const [key, label, est] of [['food', 'food', estimates.food], ['transport', 'transport', estimates.transport]]) {

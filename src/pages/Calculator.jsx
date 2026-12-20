@@ -58,6 +58,11 @@ export default function Calculator() {
     })
   }
 
+  // Set several fields of the current section at once (used by accommodation suggestions).
+  function patch(fields) {
+    setEst((prev) => ({ ...prev, [s.section]: { ...prev[s.section], ...fields } }))
+  }
+
   function goTo(i) {
     setStep(i)
     topRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -92,7 +97,7 @@ export default function Calculator() {
             <p className="muted">{s.sub}</p>
           </div>
           {s.Component
-            ? <s.Component data={est[s.section]} set={set} errors={visible} />
+            ? <s.Component data={est[s.section]} set={set} patch={patch} errors={visible} />
             : <ReviewStep est={est} result={result} goTo={goTo} />}
           <div className="wizard-nav">
             {current > 0 && (

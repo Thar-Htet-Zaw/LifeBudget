@@ -52,6 +52,8 @@ See **[docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md)**. Without it, the app ru
   Tabs: Scenarios, Results (per-year chart and table), Comparison (by category). Save as a Simulation plan.
 - **Show values** switch beside every chart (donuts, projection, cost per year, comparison range): prints the exact amounts on the chart — short (฿141.2K) on phones, full (฿141,192) on larger screens. Each chart has its own switch (e.g. the Home pie and Home bars are separate, and Home and Results are separate), each remembered on this device.
 - **Sign-up** shows a short “About your data” note. Google sign-in is built but turned off (`GOOGLE_SIGN_IN` in `src/pages/auth/GoogleButton.jsx`).
+- **Accommodation name** (optional) on the calculator's first step, with the same suggestions as Comparison. When a logged-in user saves or updates an expense plan, a named place is shared to community suggestions (opt-out tick box; only if the numbers are their own, not untouched suggestions).
+- **Comparison**: rent can be a single value (default) or a range; no location field; "Fill from my estimate" copies the whole accommodation (name, rent, people, water & electricity, food, transport).
 - **Home** shows the latest estimate.
 - Everything is saved in the browser (local mode). Supabase accounts come next.
 
