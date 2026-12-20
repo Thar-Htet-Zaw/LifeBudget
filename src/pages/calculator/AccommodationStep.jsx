@@ -1,5 +1,6 @@
 import { NumberField, Segmented, Row, Note } from '../../components/forms.jsx'
 import NameAutocomplete from '../comparison/NameAutocomplete.jsx'
+import SuggestionCard from '../../components/SuggestionCard.jsx'
 import { applyCommunityToAccommodation } from '../../lib/compare.js'
 import { useAuth } from '../../auth/AuthProvider.jsx'
 import { DropIcon, ZapIcon, UsersIcon } from '../../components/icons.jsx'
@@ -17,10 +18,14 @@ export default function AccommodationStep({ data, set, patch, errors }) {
     <>
       <NameAutocomplete label="Accommodation name (optional)" value={data.name || ''}
         hint="Type to see places other students entered. Leave blank if you haven’t chosen one yet."
-        onChange={(name) => patch({ name, autofilledFrom: null, autofilledSample: false, autofillBase: null })}
-        onPick={(entry) => patch(applyCommunityToAccommodation(data, entry))} />
+        onChange={(name) => patch({ name, suggestion: null, autofilledFrom: null, autofilledSample: false, autofillBase: null })}
+        onPick={(entry) => patch({ name: entry.name, suggestion: entry, autofilledFrom: null, autofilledSample: false, autofillBase: null })} />
+      {data.suggestion && (
+        <SuggestionCard entry={data.suggestion} onFill={() => patch(applyCommunityToAccommodation(data, data.suggestion))}
+          onDismiss={() => patch({ suggestion: null })} />
+      )}
       {n && (
-        <Note kind="ok">{data.autofilledSample ? 'Filled from example data (not real entries yet). ' : `Filled with typical values from ${n} ${n === 1 ? 'student’s entry' : 'students’ entries'}. `}Change anything that’s different for you.</Note>
+        <Note kind="ok">{data.autofilledSample ? 'Filled from example data (not real entries yet). ' : `Filled with the range from ${n} ${n === 1 ? 'student’s entry' : 'students’ entries'}. `}Usage is set to the middle of the range. Change anything that’s different for you.</Note>
       )}
       {user && (data.name || '').trim() && (
         <label className="checkbox">

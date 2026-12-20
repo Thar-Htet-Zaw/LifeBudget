@@ -22,7 +22,8 @@ export function emptyEstimate() {
     accommodation: {
       name: '', // optional; named places can be shared to community suggestions
       share: true, // share anonymously when saved as a plan (logged-in users)
-      autofilledFrom: null, autofilledSample: false, autofillBase: null, // set when picked from suggestions
+      suggestion: null, // community entry picked from suggestions, waiting for AutoFill / Dismiss
+      autofilledFrom: null, autofilledSample: false, autofillBase: null, // set after AutoFill
       rentType: 'single', // 'single' | 'range'
       rent: '', rentMin: '', rentMax: '',
       people: '1',

@@ -59,3 +59,8 @@ Google sign-in is turned off in the code (`GOOGLE_SIGN_IN = false` in `src/pages
 5. Back in **Supabase → Google provider**: switch **Enable**, paste Client ID and Client secret → Save.
 6. **Vercel → Environment Variables**: add `VITE_GOOGLE_AUTH` = `true` (Config, all environments) → Redeploy.
    (and `VITE_GOOGLE_AUTH=true` in `.env.local` on your Mac.)
+
+
+## Updates
+
+- **Dec 2026 – AutoFill ranges.** If your project was set up before this, run `supabase/update-autofill-range.sql` once (SQL Editor → New query → paste → Run). It replaces the suggestion search so it returns the lowest–highest range instead of typical values. No data is changed.

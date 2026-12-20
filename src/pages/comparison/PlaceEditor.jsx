@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { NumberField, Segmented, Row, Note } from '../../components/forms.jsx'
 import { CheckIcon, DropIcon, ZapIcon, UsersIcon, CalculatorIcon } from '../../components/icons.jsx'
 import NameAutocomplete from './NameAutocomplete.jsx'
+import SuggestionCard from '../../components/SuggestionCard.jsx'
 import { applyCommunity, placeFromEstimate, validatePlace, roomUtilities, placeCost, letterFor } from '../../lib/compare.js'
 import { loadEstimate } from '../../lib/storage.js'
 import { num } from '../../lib/calc.js'
@@ -72,10 +73,14 @@ export default function PlaceEditor({ place, index, estimates, onChange, onDone,
       </div>
 
       <NameAutocomplete value={place.name} error={errors.name}
-        onChange={(name) => set({ name, autofilledFrom: null, autofilledSample: false, autofillBase: null })}
-        onPick={(entry) => onChange(applyCommunity(place, entry))} />
+        onChange={(name) => set({ name, suggestion: null, autofilledFrom: null, autofilledSample: false, autofillBase: null })}
+        onPick={(entry) => set({ name: entry.name, suggestion: entry, autofilledFrom: null, autofilledSample: false, autofillBase: null })} />
+      {place.suggestion && (
+        <SuggestionCard entry={place.suggestion} onFill={() => onChange(applyCommunity(place, place.suggestion))}
+          onDismiss={() => set({ suggestion: null })} />
+      )}
       {place.autofilledFrom && (
-        <Note kind="ok">{place.autofilledSample ? 'Autofilled from example data (not real entries yet). ' : `Autofilled from ${place.autofilledFrom} ${place.autofilledFrom === 1 ? 'user’s entry' : 'users’ entries'} (typical values). `}You can change any field.</Note>
+        <Note kind="ok">{place.autofilledSample ? 'Autofilled from example data (not real entries yet). ' : `Autofilled with the range from ${place.autofilledFrom} ${place.autofilledFrom === 1 ? 'student’s entry' : 'students’ entries'}. `}Change any number to match your room.</Note>
       )}
       <Segmented label="Rent type" value={place.rentType === 'single' ? 'single' : 'range'} onChange={(rentType) => set({ rentType })}
         options={[{ value: 'single', label: 'Single Value' }, { value: 'range', label: 'Min - Max Range' }]} />

@@ -267,6 +267,13 @@ a { color: inherit; text-decoration: none; }
 .btn-danger:hover { background: #b93636; }
 .add-place { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 18px; border: 1.5px dashed #9db4ea; border-radius: var(--radius); background: #fbfdff; color: var(--blue); font: inherit; font-weight: 600; cursor: pointer; }
 .add-place:hover { background: var(--blue-soft); }
+.suggestion-card { border: 1px solid #cfdcf6; background: #f5f8fe; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.suggestion-card-head { display: flex; gap: 10px; align-items: flex-start; }
+.suggestion-card-head p { margin: 0; display: flex; flex-direction: column; gap: 2px; }
+.suggestion-card dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px 16px; }
+.suggestion-card dt { font-size: 12px; color: var(--muted); }
+.suggestion-card dd { margin: 0; font-weight: 600; color: var(--navy); font-size: 14px; }
+.suggestion-card-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .compare-bar { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
 .compare-bar .grow { display: flex; flex-direction: column; gap: 2px; flex: 1 1 220px; }
 .autocomplete { position: relative; }

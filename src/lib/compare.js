@@ -30,6 +30,7 @@ export function emptyPlace(hasEstimate = false) {
     elec: { rate: '', usageMin: '', usageMax: '' },
     water: { rate: '', usageMin: '', usageMax: '' },
     share: true, // share anonymously with the community (opt-out)
+    suggestion: null, // community entry picked from suggestions, waiting for AutoFill / Dismiss
     autofilledFrom: null, // number of community entries used, if autofilled
   }
 }
@@ -41,17 +42,19 @@ export function rentRange(p) {
   return p.rentType === 'single' ? [p.rent, p.rent] : [p.rentMin, p.rentMax]
 }
 
-// Copy a community entry into a place (keeps the user's food/transport choices).
+// AutoFill: copy a community entry's range into a place. The range is the lowest to
+// highest that students entered (outliers left out); rates are the most common value.
+// People sharing and food/transport stay as the user set them.
 export function applyCommunity(place, entry) {
   const single = Number(entry.rentMin) === Number(entry.rentMax)
   const out = {
     ...place,
     name: entry.name,
+    suggestion: null,
     rentType: single ? 'single' : 'range',
     rent: single ? String(entry.rentMin) : '',
     rentMin: single ? '' : String(entry.rentMin),
     rentMax: single ? '' : String(entry.rentMax),
-    people: String(entry.people),
     elec: { rate: str(entry.elecRate), usageMin: str(entry.elecUsageMin), usageMax: str(entry.elecUsageMax) },
     water: { rate: str(entry.waterRate), usageMin: str(entry.waterUsageMin), usageMax: str(entry.waterUsageMax) },
     autofilledFrom: entry.entries,
@@ -90,23 +93,24 @@ export function placeFromEstimate(place, est) {
     ...from,
     name: from.name.trim() || place.name,
     share: place.share,
+    suggestion: null,
     food: { ...place.food, mode: 'estimate' },
     transport: { ...place.transport, mode: 'estimate' },
   }
 }
 
-// Suggestion picked in the calculator: fill rent, sharing and bills (usage = middle of the range).
+// AutoFill in the calculator: rent range and bills (usage = middle of the range; people unchanged).
 export function applyCommunityToAccommodation(acc, entry) {
   const mid = (a, b) => (a === '' || a == null ? '' : str((Number(a) + Number(b ?? a)) / 2))
   const single = Number(entry.rentMin) === Number(entry.rentMax)
   const out = {
     ...acc,
     name: entry.name,
+    suggestion: null,
     rentType: single ? 'single' : 'range',
     rent: single ? String(entry.rentMin) : acc.rent,
     rentMin: single ? acc.rentMin : String(entry.rentMin),
     rentMax: single ? acc.rentMax : String(entry.rentMax),
-    people: String(entry.people),
     elecRate: str(entry.elecRate), elecUsage: mid(entry.elecUsageMin, entry.elecUsageMax),
     waterRate: str(entry.waterRate), waterUsage: mid(entry.waterUsageMin, entry.waterUsageMax),
     autofilledFrom: entry.entries,
@@ -116,10 +120,11 @@ export function applyCommunityToAccommodation(acc, entry) {
   return out
 }
 
-// The numbers that get shared, as plain strings, so we can tell if the user changed any.
+// The autofilled numbers, as plain strings, so we can tell if the user changed any.
+// (People sharing is not autofilled, so it is not part of this.)
 function sharedValues(p) {
   const [rentMin, rentMax] = rentRange(p)
-  return [rentMin, rentMax, p.people, p.elec?.rate, p.elec?.usageMin, p.elec?.usageMax,
+  return [rentMin, rentMax, p.elec?.rate, p.elec?.usageMin, p.elec?.usageMax,
     p.water?.rate, p.water?.usageMin, p.water?.usageMax].map((v) => String(v ?? '').trim())
 }
 
