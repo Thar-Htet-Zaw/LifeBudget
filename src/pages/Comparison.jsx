@@ -114,7 +114,7 @@ export default function Comparison() {
         <aside className="calc-side">
           <section className="card">
             <h2><DatabaseIcon size={18} /> How autofill works</h2>
-            <p className="tip">Type a name and LifeBudget suggests places other students entered. Pick one to see the range they entered, then choose AutoFill to fill in rent and bills, or Dismiss to type your own.</p>
+            <p className="tip">Type a name and LifeBudget suggests places other students entered. Pick one to see the range they entered, then choose AutoFill to fill in the rent and water/electricity rates (you add your own usage), or Dismiss to type everything yourself.</p>
             <p className="muted small" style={{ marginTop: 8 }}>When you’re logged in, the places you enter are shared as anonymous numbers, never with your name. Suggestions use real entries once a place has them, and example data until then.</p>
           </section>
           <section className="card">

@@ -25,7 +25,7 @@ export default function AccommodationStep({ data, set, patch, errors }) {
           onDismiss={() => patch({ suggestion: null })} />
       )}
       {n && (
-        <Note kind="ok">{data.autofilledSample ? 'Filled from example data (not real entries yet). ' : `Filled with the range from ${n} ${n === 1 ? 'student’s entry' : 'students’ entries'}. `}Usage is set to the middle of the range. Change anything that’s different for you.</Note>
+        <Note kind="ok">{data.autofilledSample ? 'Filled rent and rates from example data (not real entries yet). ' : `Filled rent and rates from ${n} ${n === 1 ? 'student’s entry' : 'students’ entries'}. `}Add your own water and electricity usage, and change anything that’s different.</Note>
       )}
       {user && (data.name || '').trim() && (
         <label className="checkbox">

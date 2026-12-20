@@ -121,10 +121,11 @@ test('calculator suggestion fills accommodation; shared only after a change', as
   const { emptyEstimate } = await import('../src/lib/calc.js')
   const acc = applyCommunityToAccommodation(emptyEstimate().accommodation, { name: 'Lanna Dorm', entries: 3, rentMin: 3000, rentMax: 4000, people: 2,
     elecRate: 8, elecUsageMin: 80, elecUsageMax: 120, waterRate: 18, waterUsageMin: 4, waterUsageMax: 6, sample: false })
-  assert.equal(acc.rentType, 'range'); assert.equal(acc.rentMin, '3000'); assert.equal(acc.elecUsage, '100'); assert.equal(acc.waterUsage, '5')
+  assert.equal(acc.rentType, 'range'); assert.equal(acc.rentMin, '3000'); assert.equal(acc.elecRate, '8'); assert.equal(acc.elecUsage, ''); assert.equal(acc.waterUsage, '')
   assert.equal(shouldShare(placeFromAccommodation(acc)), false)
-  assert.equal(shouldShare(placeFromAccommodation({ ...acc, elecUsage: '140' })), true)
-  assert.equal(shouldShare(placeFromAccommodation({ ...acc, share: false, elecUsage: '140' })), false)
+  assert.equal(shouldShare(placeFromAccommodation({ ...acc, elecUsage: '140' })), false) // usage only
+  assert.equal(shouldShare(placeFromAccommodation({ ...acc, elecRate: '7' })), true)
+  assert.equal(shouldShare(placeFromAccommodation({ ...acc, share: false, elecRate: '7' })), false)
   const own = { ...emptyEstimate().accommodation, name: 'Mine', rent: '5000' }
   assert.equal(shouldShare(placeFromAccommodation(own)), true)
   assert.equal(shouldShare(placeFromAccommodation({ ...own, name: '' })), false)
@@ -138,7 +139,9 @@ test('fill from estimate: changed suggestion counts as own numbers', async () =>
     elecRate: 8, elecUsageMin: 220, elecUsageMax: 280, waterRate: 18, waterUsageMin: 10, waterUsageMax: 14, sample: true })
   assert.equal(placeFromEstimate(emptyPlace(), est).autofilledFrom, 18) // untouched: still "typical values"
   est.accommodation.elecUsage = '300'
-  assert.equal(placeFromEstimate(emptyPlace(), est).autofilledFrom, null) // changed: user's own
+  assert.equal(placeFromEstimate(emptyPlace(), est).autofilledFrom, 18) // usage isn't autofilled: still typical rent/rates
+  est.accommodation.rentMax = '5800'
+  assert.equal(placeFromEstimate(emptyPlace(), est).autofilledFrom, null) // rent changed: user's own
 })
 
 test('AutoFill keeps people sharing; changing only people is not "own numbers"', async () => {
@@ -149,9 +152,10 @@ test('AutoFill keeps people sharing; changing only people is not "own numbers"',
   const p = applyCommunity({ ...emptyPlace(), people: '3', suggestion: entry }, entry)
   assert.equal(p.people, '3'); assert.equal(p.suggestion, null)
   assert.equal(p.rentType, 'range'); assert.equal(p.rentMin, '4500'); assert.equal(p.rentMax, '6000')
-  assert.deepEqual(p.elec, { rate: '8', usageMin: '180', usageMax: '300' })
+  assert.deepEqual(p.elec, { rate: '8', usageMin: '', usageMax: '' }) // usage is never autofilled
+  assert.equal(shouldShare({ ...p, elec: { ...p.elec, usageMin: '150', usageMax: '200' } }), false) // usage alone isn't a change
   assert.equal(shouldShare({ ...p, people: '1' }), false)
   assert.equal(shouldShare({ ...p, rentMax: '5800' }), true)
   const acc = applyCommunityToAccommodation({ ...emptyEstimate().accommodation, people: '1' }, entry)
-  assert.equal(acc.people, '1'); assert.equal(acc.elecUsage, '240'); assert.equal(acc.suggestion, null)
+  assert.equal(acc.people, '1'); assert.equal(acc.elecUsage, ''); assert.equal(acc.suggestion, null)
 })

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { AlertIcon, EditIcon } from './icons.jsx'
 
-function useEscape(onClose) {
+export function useEscape(onClose) {
   useEffect(() => {
     const esc = (e) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', esc)

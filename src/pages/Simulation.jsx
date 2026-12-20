@@ -5,7 +5,8 @@ import SavePlanDialog from '../components/SavePlanDialog.jsx'
 import YearChart from '../components/YearChart.jsx'
 import { emptyScenario, newExtra, simulate, validateScenario, SIM_CATEGORIES, MAX_YEARS, HOT_MONTHS, hotSeasonYearly } from '../lib/simulate.js'
 import { analyze, isComplete } from '../lib/calc.js'
-import { loadEstimate, loadPlans, getPlan, loadSimulation, saveSimulation, savePlan, updatePlan, getActivePlan, setActivePlan } from '../lib/storage.js'
+import { loadEstimate, loadPlans, getPlan, loadSimulation, saveSimulation, savePlan, updatePlan, getActivePlan, setActivePlan, clearActivePlan } from '../lib/storage.js'
+import { useStartNew } from '../components/StartNew.jsx'
 import { formatBaht } from '../lib/format.js'
 import { ArrowRightIcon, ArrowLeftIcon, PlusIcon, TrashIcon, SaveIcon, InfoIcon } from '../components/icons.jsx'
 import { ChartHead } from '../components/ShowValuesToggle.jsx'
@@ -44,7 +45,18 @@ export default function Simulation() {
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(null)
   const [active, setActive] = useState(() => { const a = getActivePlan(); return a?.type === 'simulation' ? getPlan(a.id) : null })
-  const closeDialog = useCallback(() => setSaving(false), [])
+  const startNew = useStartNew({
+    what: 'simulation', active,
+    current: () => planData(), // planData is defined below; only called on click
+    openSave: () => setSaving(true),
+    update: () => updatePlan(active.id, { estimate: planData() }),
+    reset: () => {
+      setSc(emptyScenario()); clearActivePlan(); setActive(null); setSaved(null)
+      setShowErrors(false); setTab('scenarios'); window.scrollTo(0, 0)
+    },
+  })
+  const { cancelSave } = startNew
+  const closeDialog = useCallback(() => { setSaving(false); cancelSave() }, [cancelSave])
   useEffect(() => saveSimulation(sc), [sc])
 
   const base = resolveBase(sc)
@@ -220,6 +232,7 @@ export default function Simulation() {
           <div className="results-actions">
             <button type="button" className="btn btn-ghost" onClick={() => setTab('scenarios')}><ArrowLeftIcon size={18} /> Edit scenarios</button>
             <span className="grow" />
+            {startNew.button}
             {active ? (
               <>
                 <button type="button" className="btn btn-ghost" onClick={() => setSaving(true)}><SaveIcon size={18} /> Save as new plan</button>
@@ -233,7 +246,8 @@ export default function Simulation() {
         </>
       )}
       <SavePlanDialog open={saving} defaultName={`${n}-year simulation`} onClose={closeDialog}
-        onSave={({ name, note }) => { const p = savePlan({ name, note, type: 'simulation', estimate: planData() }); setActivePlan(p.id, 'simulation'); setActive(p); setSaved(p); setSaving(false) }} />
+        onSave={({ name, note }) => { const p = savePlan({ name, note, type: 'simulation', estimate: planData() }); setActivePlan(p.id, 'simulation'); setActive(p); setSaved(p); setSaving(false); startNew.afterSave() }} />
+      {startNew.dialog}
     </div>
   )
 }

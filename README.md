@@ -54,7 +54,8 @@ See **[docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md)**. Without it, the app ru
 - **Sign-up** shows a short “About your data” note. Google sign-in is built but turned off (`GOOGLE_SIGN_IN` in `src/pages/auth/GoogleButton.jsx`).
 - **Accommodation name** (optional) on the calculator's first step, with the same suggestions as Comparison. When a logged-in user saves or updates an expense plan, a named place is shared to community suggestions (opt-out tick box; only if the numbers are their own, not untouched suggestions).
 - **Comparison**: rent can be a single value (default) or a range; no location field; "Fill from my estimate" copies the whole accommodation (name, rent, people, water & electricity, food, transport).
-- **AutoFill**: picking a suggested place shows what other students entered (rent and water/electricity as lowest–highest, outliers left out once a place has 5+ entries; rates = most common). The user chooses AutoFill or Dismiss; people sharing is never filled. Database: run `supabase/update-autofill-range.sql` once on existing projects.
+- **AutoFill**: picking a suggested place shows what other students entered; the user chooses AutoFill or Dismiss. AutoFill fills only fixed values: rent (lowest–highest; from 3 entries a value more than 4× away from the next one is treated as a typo) and water/electricity rates (most common). Usage and people sharing are always the user's own. Database: run `supabase/update-autofill-range.sql` once on existing projects.
+- **Start new** on every results page (estimate, comparison, simulation). If the work isn't saved as a plan, it asks: Save as plan first (or Update plan first) / Start new anyway / Cancel.
 - **Home** shows the latest estimate.
 - Everything is saved in the browser (local mode). Supabase accounts come next.
 

@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { loadEstimate, saveEstimate, savePlan, getActivePlan, getPlan, updatePlan, setActivePlan } from '../lib/storage.js'
+import { Link, useNavigate } from 'react-router-dom'
+import { loadEstimate, saveEstimate, savePlan, getActivePlan, getPlan, updatePlan, setActivePlan, clearActivePlan, saveStep } from '../lib/storage.js'
 import { analyze, isComplete, budgetStatus } from '../lib/calc.js'
 import { CATEGORIES, PERIODS } from '../lib/categories.js'
 import { formatBaht } from '../lib/format.js'
@@ -12,6 +12,8 @@ import { Note } from '../components/forms.jsx'
 import { ChartHead } from '../components/ShowValuesToggle.jsx'
 import { shareEstimatePlace } from '../lib/cloud.js'
 import { useAuth } from '../auth/AuthProvider.jsx'
+import { useStartNew } from '../components/StartNew.jsx'
+import { emptyEstimate } from '../lib/calc.js'
 
 export default function Results() {
   const [est, setEst] = useState(loadEstimate)
@@ -22,7 +24,15 @@ export default function Results() {
   const share = () => { if (user) shareEstimatePlace(est) }
   const [saved, setSaved] = useState(null)
   const [active, setActive] = useState(() => { const a = getActivePlan(); return a?.type === 'expense' ? getPlan(a.id) : null })
-  const closeDialog = useCallback(() => setSaving(false), [])
+  const navigate = useNavigate()
+  const startNew = useStartNew({
+    what: 'estimate', active, current: est,
+    openSave: () => setSaving(true),
+    update: () => { updatePlan(active.id, { estimate: est }); share() },
+    reset: () => { saveEstimate(emptyEstimate()); saveStep(0); clearActivePlan(); navigate('/calculator') },
+  })
+  const { cancelSave } = startNew
+  const closeDialog = useCallback(() => { setSaving(false); cancelSave() }, [cancelSave])
 
   if (!isComplete(est)) {
     return (
@@ -129,6 +139,7 @@ export default function Results() {
           <Link to="/calculator?step=3" className="btn btn-ghost"><ArrowLeftIcon size={18} /> Edit Answers</Link>
           <Link to="/comparison" className="btn btn-ghost"><CompareIcon size={18} /> Compare</Link>
           <Link to="/simulation" className="btn btn-ghost"><SlidersIcon size={18} /> Run Simulation</Link>
+          {startNew.button}
           {active ? (
             <>
               <button type="button" className="btn btn-ghost" onClick={() => setSaving(true)}><SaveIcon size={18} /> Save as new plan</button>
@@ -143,7 +154,8 @@ export default function Results() {
       </section>
 
       <SavePlanDialog open={saving} defaultName={est.accommodation.name?.trim() ? `${est.accommodation.name.trim()} plan` : 'My living cost plan'} onClose={closeDialog}
-        onSave={({ name, note }) => { const p = savePlan({ name, note, estimate: est }); share(); setActivePlan(p.id, 'expense'); setActive(p); setSaved(p); setSaving(false) }} />
+        onSave={({ name, note }) => { const p = savePlan({ name, note, estimate: est }); share(); setActivePlan(p.id, 'expense'); setActive(p); setSaved(p); setSaving(false); startNew.afterSave() }} />
+      {startNew.dialog}
     </div>
   )
 }

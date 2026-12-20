@@ -4,7 +4,8 @@ import ComparisonSteps from './comparison/ComparisonSteps.jsx'
 import SavePlanDialog from '../components/SavePlanDialog.jsx'
 import { Segmented, Note } from '../components/forms.jsx'
 import { rankPlaces, validatePlace, letterFor, emptyPlace } from '../lib/compare.js'
-import { loadComparison, saveComparison, savePlan, getActivePlan, getPlan, updatePlan, setActivePlan } from '../lib/storage.js'
+import { loadComparison, saveComparison, savePlan, getActivePlan, getPlan, updatePlan, setActivePlan, clearActivePlan } from '../lib/storage.js'
+import { useStartNew } from '../components/StartNew.jsx'
 import { myEstimates } from '../lib/estimates.js'
 import { formatBaht, formatShort } from '../lib/format.js'
 import { TrophyIcon, ArrowLeftIcon, PlusIcon, SaveIcon } from '../components/icons.jsx'
@@ -34,8 +35,20 @@ export default function ComparisonResults() {
   const phone = useIsPhone()
   const [saved, setSaved] = useState(null)
   const [active, setActive] = useState(() => { const a = getActivePlan(); return a?.type === 'comparison' ? getPlan(a.id) : null })
-  const close = useCallback(() => setSaving(false), [])
   const estimates = myEstimates()
+  const startNew = useStartNew({
+    what: 'comparison', active, current: { places, estimates },
+    openSave: () => setSaving(true),
+    update: () => updatePlan(active.id, { estimate: { places, estimates } }),
+    reset: () => {
+      const first = emptyPlace(estimates.food !== null)
+      saveComparison({ places: [first], editingId: first.id })
+      clearActivePlan()
+      navigate('/comparison')
+    },
+  })
+  const { cancelSave } = startNew
+  const close = useCallback(() => { setSaving(false); cancelSave() }, [cancelSave])
 
   const ready = places.length >= 2 && places.every((p) => Object.keys(validatePlace(p, estimates)).length === 0)
   if (!ready) {
@@ -170,6 +183,7 @@ export default function ComparisonResults() {
         <Link to="/comparison" className="btn btn-ghost"><ArrowLeftIcon size={18} /> Edit accommodations</Link>
         <span className="grow" />
         <button type="button" className="btn btn-ghost" onClick={addAnother}><PlusIcon size={18} /> Add another</button>
+        {startNew.button}
         {active ? (
           <>
             <button type="button" className="btn btn-ghost" onClick={() => setSaving(true)}><SaveIcon size={18} /> Save as new plan</button>
@@ -183,7 +197,8 @@ export default function ComparisonResults() {
       </div>
 
       <SavePlanDialog open={saving} defaultName={`Comparison: ${ranked.map((r) => r.place.name).slice(0, 2).join(' vs ')}${ranked.length > 2 ? ' +' + (ranked.length - 2) : ''}`.slice(0, 60)}
-        onClose={close} onSave={({ name, note }) => { const p = savePlan({ name, note, type: 'comparison', estimate: { places, estimates } }); setActivePlan(p.id, 'comparison'); setActive(p); setSaved(p); setSaving(false) }} />
+        onClose={close} onSave={({ name, note }) => { const p = savePlan({ name, note, type: 'comparison', estimate: { places, estimates } }); setActivePlan(p.id, 'comparison'); setActive(p); setSaved(p); setSaving(false); startNew.afterSave() }} />
+      {startNew.dialog}
     </div>
   )
 }

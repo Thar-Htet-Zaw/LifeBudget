@@ -63,4 +63,4 @@ Google sign-in is turned off in the code (`GOOGLE_SIGN_IN = false` in `src/pages
 
 ## Updates
 
-- **Dec 2026 – AutoFill ranges.** If your project was set up before this, run `supabase/update-autofill-range.sql` once (SQL Editor → New query → paste → Run). It replaces the suggestion search so it returns the lowest–highest range instead of typical values. No data is changed.
+- **Dec 2026 – AutoFill ranges.** If your project was set up before this, run `supabase/update-autofill-range.sql` once (SQL Editor → New query → paste → Run). It replaces the suggestion search: rent as lowest–highest (typos left out), rates as the most common value. No data is changed. Safe to run again if you ran an earlier version.

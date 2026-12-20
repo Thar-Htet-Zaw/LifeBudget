@@ -80,7 +80,7 @@ export default function PlaceEditor({ place, index, estimates, onChange, onDone,
           onDismiss={() => set({ suggestion: null })} />
       )}
       {place.autofilledFrom && (
-        <Note kind="ok">{place.autofilledSample ? 'Autofilled from example data (not real entries yet). ' : `Autofilled with the range from ${place.autofilledFrom} ${place.autofilledFrom === 1 ? 'student’s entry' : 'students’ entries'}. `}Change any number to match your room.</Note>
+        <Note kind="ok">{place.autofilledSample ? 'Autofilled rent and rates from example data (not real entries yet). ' : `Autofilled rent and rates from ${place.autofilledFrom} ${place.autofilledFrom === 1 ? 'student’s entry' : 'students’ entries'}. `}Add your own water and electricity usage, and change anything that’s different.</Note>
       )}
       <Segmented label="Rent type" value={place.rentType === 'single' ? 'single' : 'range'} onChange={(rentType) => set({ rentType })}
         options={[{ value: 'single', label: 'Single Value' }, { value: 'range', label: 'Min - Max Range' }]} />
