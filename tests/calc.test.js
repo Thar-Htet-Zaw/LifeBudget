@@ -33,12 +33,33 @@ test('rent range gives best, typical (midpoint) and worst share', () => {
 
 test('water and electricity are split by people sharing', () => {
   const u = utilities({ waterRate: '18', waterUsage: '12', elecRate: '4.5', elecUsage: '270', people: '2' })
-  assert.equal(u.room, 1431)
-  assert.equal(u.share, 715.5)
+  assert.deepEqual(u.room, { min: 1431, typ: 1431, max: 1431 })
+  assert.equal(u.share.typ, 715.5)
+  assert.equal(u.isRange, false)
 })
 
 test('utilities are optional (blank = 0)', () => {
-  assert.equal(utilities({ people: '1' }).share, 0)
+  assert.equal(utilities({ people: '1' }).share.typ, 0)
+})
+
+test('usage range gives min / typical / max, like rent', () => {
+  const acc = { usageType: 'range', waterRate: '18', waterUsageMin: '10', waterUsageMax: '14', elecRate: '5', elecUsageMin: '200', elecUsageMax: '300', people: '2' }
+  const u = utilities(acc)
+  assert.deepEqual(u.room, { min: 1180, typ: 1466, max: 1752 }) // 180+1000 … 252+1500
+  assert.deepEqual(u.share, { min: 590, typ: 733, max: 876 })
+  const e = emptyEstimate()
+  Object.assign(e.accommodation, { rent: '6000', people: '2', ...acc })
+  e.food.mode = 'cook'; e.food.cook.groceryPerWeek = '700'; e.transport.walk.on = true; e.transport.walk.days = '20'
+  const r = analyze(e)
+  assert.equal(r.isRange, true)
+  assert.deepEqual(r.utilities, { min: 590, typ: 733, max: 876 })
+  assert.equal(r.total.max - r.total.min, 286)
+  assert.equal(r.monthly.utilities, 733)
+  // validation for range usage
+  const v = validateAccommodation({ ...e.accommodation, elecUsageMax: '' })
+  assert.ok(v.elecUsageMax)
+  assert.equal(validateAccommodation({ ...e.accommodation, elecUsageMax: '100' }).elecUsageMax, 'Maximum must be at least the minimum.')
+  assert.deepEqual(validateAccommodation(e.accommodation), {})
 })
 
 test('food: eat out, cook at home (weekly), mixed', () => {

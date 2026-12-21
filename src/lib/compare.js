@@ -27,8 +27,9 @@ export function emptyPlace(hasEstimate = false) {
     people: '1',
     food: { mode: hasEstimate ? 'estimate' : 'custom', min: '', max: '' }, // mode: 'estimate' | 'custom'
     transport: { mode: hasEstimate ? 'estimate' : 'custom', min: '', max: '' },
-    elec: { rate: '', usageMin: '', usageMax: '' },
-    water: { rate: '', usageMin: '', usageMax: '' },
+    usageType: 'single', // water & electricity usage: 'single' | 'range' (older places are treated as range)
+    elec: { rate: '', usage: '', usageMin: '', usageMax: '' },
+    water: { rate: '', usage: '', usageMin: '', usageMax: '' },
     share: true, // share anonymously with the community (opt-out)
     suggestion: null, // community entry picked from suggestions, waiting for AutoFill / Dismiss
     autofilledFrom: null, // number of community entries used, if autofilled
@@ -36,6 +37,12 @@ export function emptyPlace(hasEstimate = false) {
 }
 
 const str = (v) => (v === null || v === undefined ? '' : String(Math.round(Number(v) * 100) / 100))
+
+// Monthly usage of one bill ('elec' | 'water') as [min, max] strings, whichever way it was entered.
+export function usageOf(p, key) {
+  const u = p[key] || {}
+  return p.usageType === 'single' ? [u.usage, u.usage] : [u.usageMin, u.usageMax]
+}
 
 // Rent as [min, max] strings, whichever way it was entered.
 export function rentRange(p) {
@@ -73,8 +80,9 @@ export function placeFromAccommodation(acc) {
     rentType: acc.rentType === 'range' ? 'range' : 'single',
     rent: acc.rent, rentMin: acc.rentMin, rentMax: acc.rentMax,
     people: acc.people,
-    elec: { rate: acc.elecRate, usageMin: acc.elecUsage, usageMax: acc.elecUsage },
-    water: { rate: acc.waterRate, usageMin: acc.waterUsage, usageMax: acc.waterUsage },
+    usageType: acc.usageType === 'range' ? 'range' : 'single',
+    elec: { rate: acc.elecRate, usage: acc.elecUsage, usageMin: acc.elecUsageMin, usageMax: acc.elecUsageMax },
+    water: { rate: acc.waterRate, usage: acc.waterUsage, usageMin: acc.waterUsageMin, usageMax: acc.waterUsageMax },
     share: acc.share !== false,
     autofilledFrom: acc.autofilledFrom || null,
     autofilledSample: Boolean(acc.autofilledSample),
@@ -155,8 +163,9 @@ function categoryRange(cat, estimate) {
 
 // Utilities for the whole room, given usage min/max; then split.
 function utilityRange(place) {
-  const lo = orZero(num(place.elec.rate)) * orZero(num(place.elec.usageMin)) + orZero(num(place.water.rate)) * orZero(num(place.water.usageMin))
-  const hi = orZero(num(place.elec.rate)) * orZero(num(place.elec.usageMax)) + orZero(num(place.water.rate)) * orZero(num(place.water.usageMax))
+  const [eLo, eHi] = usageOf(place, 'elec'), [wLo, wHi] = usageOf(place, 'water')
+  const lo = orZero(num(place.elec.rate)) * orZero(num(eLo)) + orZero(num(place.water.rate)) * orZero(num(wLo))
+  const hi = orZero(num(place.elec.rate)) * orZero(num(eHi)) + orZero(num(place.water.rate)) * orZero(num(wHi))
   const n = people(place)
   return { room: range(lo, hi), share: range(lo / n, hi / n) }
 }
@@ -208,16 +217,15 @@ export function validatePlace(place, estimates = {}) {
     }
   }
   // Utilities are optional; but a rate needs usage and min ≤ max.
+  const single = place.usageType === 'single'
   for (const [key, label] of [['elec', 'electricity'], ['water', 'water']]) {
     const u = place[key]
-    const filled = [u.rate, u.usageMin, u.usageMax].map((v) => String(v).trim() !== '')
-    if (filled.some(Boolean) && !filled.every(Boolean)) {
-      if (!filled[0]) e[key + '.rate'] = `Enter the ${label} rate.`
-      if (!filled[1]) e[key + '.usageMin'] = 'Enter the minimum usage.'
-      if (!filled[2]) e[key + '.usageMax'] = 'Enter the maximum usage.'
-    }
-    if (filled[1] && filled[2] && num(u.usageMax) < num(u.usageMin)) e[key + '.usageMax'] = 'Maximum must be at least the minimum.'
-    for (const f of ['rate', 'usageMin', 'usageMax']) if (String(u[f]).trim() !== '' && !(num(u[f]) >= 0)) e[`${key}.${f}`] = 'Enter a number, 0 or more.'
+    const fields = single ? ['rate', 'usage'] : ['rate', 'usageMin', 'usageMax']
+    const msg = { rate: `Enter the ${label} rate.`, usage: 'Enter your usage.', usageMin: 'Enter the minimum usage.', usageMax: 'Enter the maximum usage.' }
+    const filled = fields.map((f) => String(u[f] ?? '').trim() !== '')
+    if (filled.some(Boolean) && !filled.every(Boolean)) fields.forEach((f, i) => { if (!filled[i]) e[`${key}.${f}`] = msg[f] })
+    if (!single && filled[1] && filled[2] && num(u.usageMax) < num(u.usageMin)) e[key + '.usageMax'] = 'Maximum must be at least the minimum.'
+    for (const f of fields) if (String(u[f] ?? '').trim() !== '' && !(num(u[f]) >= 0)) e[`${key}.${f}`] = 'Enter a number, 0 or more.'
   }
   return e
 }

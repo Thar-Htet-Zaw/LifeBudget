@@ -35,14 +35,23 @@ function CostChoice({ title, note, data, estimate, onChange, errors, prefix }) {
   )
 }
 
-function Utility({ icon, title, unit, data, onChange, errors, prefix }) {
+// "฿1,200" or "฿1,000 – 1,400"
+const money = (r) => (Math.round(r.min) === Math.round(r.max) ? formatBaht(r.min) : `${formatBaht(r.min)} – ${formatBaht(r.max).slice(1)}`)
+
+function Utility({ icon, title, unit, data, onChange, errors, prefix, range }) {
   return (
     <div className="sub-section">
       <h4>{icon} {title}</h4>
       <Row>
-        <NumberField label="Rate (THB / unit)" value={data.rate} onChange={(v) => onChange({ ...data, rate: v })} suffix={'฿/' + unit} error={errors[prefix + '.rate']} />
-        <NumberField label="Usage – min (units)" value={data.usageMin} onChange={(v) => onChange({ ...data, usageMin: v })} suffix={unit} error={errors[prefix + '.usageMin']} />
-        <NumberField label="Usage – max (units)" value={data.usageMax} onChange={(v) => onChange({ ...data, usageMax: v })} suffix={unit} error={errors[prefix + '.usageMax']} />
+        <NumberField label={`Rate (THB per unit / ${unit})`} value={data.rate} onChange={(v) => onChange({ ...data, rate: v })} suffix={'฿/' + unit} error={errors[prefix + '.rate']} />
+        {range ? (
+          <>
+            <NumberField label="Usage per month – min" value={data.usageMin ?? ''} onChange={(v) => onChange({ ...data, usageMin: v })} suffix={unit} error={errors[prefix + '.usageMin']} />
+            <NumberField label="Usage per month – max" value={data.usageMax ?? ''} onChange={(v) => onChange({ ...data, usageMax: v })} suffix={unit} error={errors[prefix + '.usageMax']} />
+          </>
+        ) : (
+          <NumberField label="Usage per month" value={data.usage ?? ''} onChange={(v) => onChange({ ...data, usage: v })} suffix={unit} error={errors[prefix + '.usage']} />
+        )}
       </Row>
     </div>
   )
@@ -107,12 +116,14 @@ export default function PlaceEditor({ place, index, estimates, onChange, onDone,
         <div><h3>Water &amp; Electricity</h3><p className="muted small">Optional. Leave blank if bills are included in rent.</p></div>
         <span className="badge"><UsersIcon size={15} /> Split by {n}</span>
       </div>
-      <Utility icon={<ZapIcon size={17} />} title="Electricity" unit="kWh" data={place.elec} onChange={(elec) => set({ elec })} errors={errors} prefix="elec" />
-      <Utility icon={<DropIcon size={17} />} title="Water" unit="m³" data={place.water} onChange={(water) => set({ water })} errors={errors} prefix="water" />
+      <Segmented label="Monthly usage" value={place.usageType === 'single' ? 'single' : 'range'} onChange={(usageType) => set({ usageType })}
+        options={[{ value: 'single', label: 'Single Value' }, { value: 'range', label: 'Min - Max Range' }]} />
+      <Utility icon={<DropIcon size={17} />} title="Water" unit="m³" data={place.water} onChange={(water) => set({ water })} errors={errors} prefix="water" range={place.usageType !== 'single'} />
+      <Utility icon={<ZapIcon size={17} />} title="Electricity" unit="kWh" data={place.elec} onChange={(elec) => set({ elec })} errors={errors} prefix="elec" range={place.usageType !== 'single'} />
       {room.max > 0 && (
         <div className="util-summary">
-          <div><span className="muted small">Room total</span><strong>{formatBaht(room.min)} – {formatBaht(room.max).slice(1)}</strong></div>
-          <div className="right"><span className="muted small">Your share (÷ {n})</span><strong className="accent">{formatBaht(share.min)} – {formatBaht(share.max).slice(1)} / month</strong></div>
+          <div><span className="muted small">Room total</span><strong>{money(room)} / month</strong></div>
+          <div className="right"><span className="muted small">Your share (÷ {n})</span><strong className="accent">{money(share)} / month</strong></div>
         </div>
       )}
 

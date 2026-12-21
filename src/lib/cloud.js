@@ -1,7 +1,7 @@
 // Everything that talks to Supabase (except sign-in itself, see auth/AuthProvider.jsx).
 import { supabase } from './supabase.js'
 import { setSyncer, replaceLocal, snapshot } from './storage.js'
-import { rentRange, placeFromAccommodation, shouldShare } from './compare.js'
+import { rentRange, usageOf, placeFromAccommodation, shouldShare } from './compare.js'
 
 // ---------- Profile ----------
 export async function loadProfile(userId) {
@@ -121,8 +121,8 @@ export async function shareCommunityPlace(place) {
   const row = {
     name: place.name.trim(),
     rent_min: num(rentMin), rent_max: num(rentMax), people: Math.max(1, Math.floor(num(place.people) || 1)),
-    elec_rate: num(place.elec.rate), elec_usage_min: num(place.elec.usageMin), elec_usage_max: num(place.elec.usageMax),
-    water_rate: num(place.water.rate), water_usage_min: num(place.water.usageMin), water_usage_max: num(place.water.usageMax),
+    elec_rate: num(place.elec.rate), elec_usage_min: num(usageOf(place, 'elec')[0]), elec_usage_max: num(usageOf(place, 'elec')[1]),
+    water_rate: num(place.water.rate), water_usage_min: num(usageOf(place, 'water')[0]), water_usage_max: num(usageOf(place, 'water')[1]),
   }
   const { error } = await supabase.from('community_places').upsert(row, { onConflict: 'contributor,name' })
   if (error) throw error

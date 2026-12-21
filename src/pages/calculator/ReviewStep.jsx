@@ -4,6 +4,8 @@ import { formatBaht } from '../../lib/format.js'
 
 const STEP_OF = { accommodation: 0, utilities: 0, food: 1, transport: 2 }
 
+const money = (r) => (Math.round(r.min) === Math.round(r.max) ? formatBaht(r.min) : `${formatBaht(r.min)} – ${formatBaht(r.max).slice(1)}`)
+
 function details(est) {
   const a = est.accommodation, p = peopleCount(a)
   const u = utilities(a)
@@ -16,7 +18,7 @@ function details(est) {
     .map(({ key, label }) => (key === 'bike' && est.transport.bike.rented ? 'Bike (rented)' : label))
   return {
     accommodation: `${rent} rent · ${p} ${p > 1 ? 'people' : 'person'} sharing`,
-    utilities: u.room > 0 ? `Water ${formatBaht(u.water)} + Electricity ${formatBaht(u.electricity)} for the room` : 'Included in rent / not entered',
+    utilities: u.room.max > 0 ? `Water ${money(u.water)} + Electricity ${money(u.electricity)} for the room` : 'Included in rent / not entered',
     food,
     transport: methods.join(', '),
   }

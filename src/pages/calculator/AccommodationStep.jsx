@@ -7,11 +7,35 @@ import { DropIcon, ZapIcon, UsersIcon } from '../../components/icons.jsx'
 import { utilities, peopleCount } from '../../lib/calc.js'
 import { formatBaht } from '../../lib/format.js'
 
+// "฿1,200" or "฿1,000 – 1,400"
+const money = (r) => (Math.round(r.min) === Math.round(r.max) ? formatBaht(r.min) : `${formatBaht(r.min)} – ${formatBaht(r.max).slice(1)}`)
+
+// One bill: rate + usage (single value, or min and max).
+function BillFields({ icon, title, bill, unit, rateLabel, data, set, errors, range }) {
+  return (
+    <div className="sub-section">
+      <h4>{icon} {title}</h4>
+      <Row>
+        <NumberField label={rateLabel} value={data[bill + 'Rate']} onChange={(v) => set(bill + 'Rate', v)} suffix={'฿/' + unit} error={errors[bill + 'Rate']} />
+        {range ? (
+          <>
+            <NumberField label="Usage per month – min" value={data[bill + 'UsageMin']} onChange={(v) => set(bill + 'UsageMin', v)} suffix={unit} error={errors[bill + 'UsageMin']} />
+            <NumberField label="Usage per month – max" value={data[bill + 'UsageMax']} onChange={(v) => set(bill + 'UsageMax', v)} suffix={unit} error={errors[bill + 'UsageMax']} />
+          </>
+        ) : (
+          <NumberField label="Usage per month" value={data[bill + 'Usage']} onChange={(v) => set(bill + 'Usage', v)} suffix={unit} error={errors[bill + 'Usage']} />
+        )}
+      </Row>
+    </div>
+  )
+}
+
 export default function AccommodationStep({ data, set, patch, errors }) {
   const { user } = useAuth()
   const util = utilities(data)
   const people = peopleCount(data)
-  const hasUtil = util.room > 0
+  const hasUtil = util.room.max > 0
+  const range = data.usageType === 'range'
   const n = data.autofilledFrom
 
   return (
@@ -62,24 +86,15 @@ export default function AccommodationStep({ data, set, patch, errors }) {
         <span className="badge"><UsersIcon size={15} /> Split by {people}</span>
       </div>
 
-      <div className="sub-section">
-        <h4><DropIcon size={17} /> Water</h4>
-        <Row>
-          <NumberField label="Rate (THB per unit / m³)" value={data.waterRate} onChange={(v) => set('waterRate', v)} suffix="฿/m³" error={errors.waterRate} />
-          <NumberField label="Usage per month" value={data.waterUsage} onChange={(v) => set('waterUsage', v)} suffix="m³" error={errors.waterUsage} />
-        </Row>
-      </div>
-      <div className="sub-section">
-        <h4><ZapIcon size={17} /> Electricity</h4>
-        <Row>
-          <NumberField label="Rate (THB per unit / kWh)" value={data.elecRate} onChange={(v) => set('elecRate', v)} suffix="฿/kWh" error={errors.elecRate} />
-          <NumberField label="Usage per month" value={data.elecUsage} onChange={(v) => set('elecUsage', v)} suffix="kWh" error={errors.elecUsage} />
-        </Row>
-      </div>
+      <Segmented label="Monthly usage" value={range ? 'range' : 'single'} onChange={(v) => set('usageType', v)}
+        options={[{ value: 'single', label: 'Single Value' }, { value: 'range', label: 'Min - Max Range' }]} />
+      {range && <p className="muted small usage-hint">Use a range if your bills change from month to month.</p>}
+      <BillFields icon={<DropIcon size={17} />} title="Water" bill="water" unit="m³" rateLabel="Rate (THB per unit / m³)" data={data} set={set} errors={errors} range={range} />
+      <BillFields icon={<ZapIcon size={17} />} title="Electricity" bill="elec" unit="kWh" rateLabel="Rate (THB per unit / kWh)" data={data} set={set} errors={errors} range={range} />
       {hasUtil && (
         <div className="util-summary">
-          <div><span className="muted small">Room total</span><strong>{formatBaht(util.room)} / month</strong></div>
-          <div className="right"><span className="muted small">Your share (÷ {people})</span><strong className="accent">{formatBaht(util.share)} / month</strong></div>
+          <div><span className="muted small">Room total</span><strong>{money(util.room)} / month</strong></div>
+          <div className="right"><span className="muted small">Your share (÷ {people})</span><strong className="accent">{money(util.share)} / month</strong></div>
         </div>
       )}
 

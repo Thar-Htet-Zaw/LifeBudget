@@ -4,7 +4,7 @@ import { emptyPlace, applyCommunity, placeCost, validatePlace, rankPlaces, lette
 import { searchCommunity } from '../src/lib/communityData.js'
 
 function place(over = {}) {
-  return { ...emptyPlace(), name: 'X', rentType: 'range', rentMin: '8000', rentMax: '9000', people: '2',
+  return { ...emptyPlace(), name: 'X', rentType: 'range', usageType: 'range', rentMin: '8000', rentMax: '9000', people: '2',
     food: { mode: 'custom', min: '3500', max: '4500' }, transport: { mode: 'custom', min: '800', max: '1300' }, ...over }
 }
 
@@ -109,8 +109,9 @@ test('fill from estimate copies the whole accommodation', async () => {
   Object.assign(est.accommodation, { name: 'Lanna Dorm', rentType: 'single', rent: '6000', people: '2', elecRate: '8', elecUsage: '120', waterRate: '18', waterUsage: '5' })
   const p = placeFromEstimate(emptyPlace(), est)
   assert.equal(p.name, 'Lanna Dorm'); assert.equal(p.rent, '6000'); assert.equal(p.people, '2')
-  assert.deepEqual(p.elec, { rate: '8', usageMin: '120', usageMax: '120' })
-  assert.deepEqual(p.water, { rate: '18', usageMin: '5', usageMax: '5' })
+  assert.equal(p.usageType, 'single')
+  assert.deepEqual(p.elec, { rate: '8', usage: '120', usageMin: '', usageMax: '' })
+  assert.deepEqual(p.water, { rate: '18', usage: '5', usageMin: '', usageMax: '' })
   assert.equal(p.food.mode, 'estimate'); assert.equal(p.transport.mode, 'estimate')
   const unnamed = placeFromEstimate({ ...emptyPlace(), name: 'Typed' }, emptyEstimate())
   assert.equal(unnamed.name, 'Typed')
@@ -152,10 +153,24 @@ test('AutoFill keeps people sharing; changing only people is not "own numbers"',
   const p = applyCommunity({ ...emptyPlace(), people: '3', suggestion: entry }, entry)
   assert.equal(p.people, '3'); assert.equal(p.suggestion, null)
   assert.equal(p.rentType, 'range'); assert.equal(p.rentMin, '4500'); assert.equal(p.rentMax, '6000')
-  assert.deepEqual(p.elec, { rate: '8', usageMin: '', usageMax: '' }) // usage is never autofilled
+  assert.deepEqual(p.elec, { rate: '8', usage: '', usageMin: '', usageMax: '' }) // usage is never autofilled
   assert.equal(shouldShare({ ...p, elec: { ...p.elec, usageMin: '150', usageMax: '200' } }), false) // usage alone isn't a change
   assert.equal(shouldShare({ ...p, people: '1' }), false)
   assert.equal(shouldShare({ ...p, rentMax: '5800' }), true)
   const acc = applyCommunityToAccommodation({ ...emptyEstimate().accommodation, people: '1' }, entry)
   assert.equal(acc.people, '1'); assert.equal(acc.elecUsage, ''); assert.equal(acc.suggestion, null)
+})
+
+test('single usage value in Comparison; range from the calculator carries over', async () => {
+  const { usageOf, placeFromEstimate } = await import('../src/lib/compare.js')
+  const { emptyEstimate } = await import('../src/lib/calc.js')
+  const single = place({ usageType: 'single', elec: { rate: '8', usage: '250' }, water: { rate: '18', usage: '12' } })
+  assert.deepEqual(usageOf(single, 'elec'), ['250', '250'])
+  assert.deepEqual(placeCost(single).parts.utilities, { min: 1108, typ: 1108, max: 1108 }) // (2000 + 216) / 2
+  assert.equal(validatePlace(place({ usageType: 'single', elec: { rate: '8', usage: '' } }))['elec.usage'], 'Enter your usage.')
+  assert.deepEqual(usageOf(place({ elec: { rate: '8', usageMin: '1', usageMax: '2' } }), 'elec'), ['1', '2']) // older places = range
+  const est = emptyEstimate()
+  Object.assign(est.accommodation, { name: 'R', rent: '5000', usageType: 'range', elecRate: '8', elecUsageMin: '200', elecUsageMax: '300', waterRate: '18', waterUsageMin: '10', waterUsageMax: '14' })
+  const p = placeFromEstimate(emptyPlace(), est)
+  assert.equal(p.usageType, 'range'); assert.deepEqual(usageOf(p, 'elec'), ['200', '300']); assert.deepEqual(usageOf(p, 'water'), ['10', '14'])
 })

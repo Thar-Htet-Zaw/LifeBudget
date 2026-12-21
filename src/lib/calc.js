@@ -27,8 +27,9 @@ export function emptyEstimate() {
       rentType: 'single', // 'single' | 'range'
       rent: '', rentMin: '', rentMax: '',
       people: '1',
-      waterRate: '', waterUsage: '',
-      elecRate: '', elecUsage: '',
+      usageType: 'single', // water & electricity usage: 'single' | 'range' (one switch for both bills)
+      waterRate: '', waterUsage: '', waterUsageMin: '', waterUsageMax: '',
+      elecRate: '', elecUsage: '', elecUsageMin: '', elecUsageMax: '',
       fixedContract: '', // '' | 'yes' | 'no'  (optional, not used in totals)
       contractMonths: '',
     },
@@ -79,12 +80,26 @@ export function rentShare(acc) {
   return { min: r, typ: r, max: r }
 }
 
-// Water + electricity for the whole room, then the person's share.
+// Monthly usage of one bill ('water' | 'elec') as [min, max], whichever way it was entered.
+export function usageRange(acc, bill) {
+  return acc.usageType === 'range'
+    ? [acc[bill + 'UsageMin'], acc[bill + 'UsageMax']]
+    : [acc[bill + 'Usage'], acc[bill + 'Usage']]
+}
+
+// Water + electricity for the whole room, then the person's share. Each is { min, typ, max }
+// (typ = middle), like rent; all three are equal when usage is a single value.
 export function utilities(acc) {
-  const water = orZero(num(acc.waterRate)) * orZero(num(acc.waterUsage))
-  const electricity = orZero(num(acc.elecRate)) * orZero(num(acc.elecUsage))
-  const room = water + electricity
-  return { water, electricity, room, share: room / peopleCount(acc) }
+  const bill = (key) => {
+    const rate = orZero(num(acc[key + 'Rate']))
+    const [lo, hi] = usageRange(acc, key).map((v) => orZero(num(v)))
+    return { min: rate * lo, typ: (rate * lo + rate * hi) / 2, max: rate * hi }
+  }
+  const water = bill('water'), electricity = bill('elec')
+  const room = { min: water.min + electricity.min, typ: water.typ + electricity.typ, max: water.max + electricity.max }
+  const p = peopleCount(acc)
+  const share = { min: room.min / p, typ: room.typ / p, max: room.max / p }
+  return { water, electricity, room, share, isRange: room.min !== room.max }
 }
 
 export function foodMonthly(food) {
@@ -131,16 +146,18 @@ export function analyze(est) {
   // Amounts are rounded to whole baht so the numbers shown always add up.
   const r = rentShare(est.accommodation)
   const rent = { min: Math.round(r.min), typ: Math.round(r.typ), max: Math.round(r.max) }
-  const util = Math.round(utilities(est.accommodation).share)
+  const u = utilities(est.accommodation).share
+  const util = { min: Math.round(u.min), typ: Math.round(u.typ), max: Math.round(u.max) }
   const food = Math.round(foodMonthly(est.food))
   const transport = Math.round(transportMonthly(est.transport))
-  const fixed = util + food + transport
-  const total = { min: rent.min + fixed, typ: rent.typ + fixed, max: rent.max + fixed }
+  const fixed = food + transport
+  const total = { min: rent.min + util.min + fixed, typ: rent.typ + util.typ + fixed, max: rent.max + util.max + fixed }
   return {
-    monthly: { accommodation: rent.typ, utilities: util, food, transport },
+    monthly: { accommodation: rent.typ, utilities: util.typ, food, transport },
     rent,
+    utilities: util,
     total,
-    isRange: est.accommodation.rentType === 'range' && rent.min !== rent.max,
+    isRange: total.min !== total.max,
     yearly: total.typ * 12,
   }
 }
@@ -189,13 +206,23 @@ export function validateAccommodation(acc) {
   if (!isNum(p)) e.people = 'Please enter how many people share the room.'
   else if (!Number.isInteger(p) || p < 1) e.people = 'Use a whole number, 1 or more.'
   // Utilities are optional (some places include them in rent), but rate and usage go together.
-  for (const [rate, usage, name] of [['waterRate', 'waterUsage', 'water'], ['elecRate', 'elecUsage', 'electricity']]) {
-    const hasRate = acc[rate] !== '' && acc[rate] != null
-    const hasUsage = acc[usage] !== '' && acc[usage] != null
+  const filled = (v) => v !== '' && v != null
+  for (const [bill, name] of [['water', 'water'], ['elec', 'electricity']]) {
+    const rate = bill + 'Rate'
+    const usages = acc.usageType === 'range'
+      ? [[bill + 'UsageMin', `the minimum ${name} usage`], [bill + 'UsageMax', `the maximum ${name} usage`]]
+      : [[bill + 'Usage', `the ${name} usage`]]
+    const hasRate = filled(acc[rate])
     if (hasRate) nonNegative(e, rate, acc[rate], `the ${name} rate`)
-    if (hasUsage) nonNegative(e, usage, acc[usage], `the ${name} usage`)
-    if (hasRate && !hasUsage) e[usage] = `Please enter the ${name} usage too.`
-    if (!hasRate && hasUsage) e[rate] = `Please enter the ${name} rate too.`
+    for (const [f, label] of usages) {
+      if (filled(acc[f])) nonNegative(e, f, acc[f], label)
+      else if (hasRate) e[f] = `Please enter ${label} too.`
+    }
+    if (!hasRate && usages.some(([f]) => filled(acc[f]))) e[rate] = `Please enter the ${name} rate too.`
+    if (acc.usageType === 'range' && !e[bill + 'UsageMin'] && !e[bill + 'UsageMax']
+      && filled(acc[bill + 'UsageMin']) && num(acc[bill + 'UsageMax']) < num(acc[bill + 'UsageMin'])) {
+      e[bill + 'UsageMax'] = 'Maximum must be at least the minimum.'
+    }
   }
   return e
 }
